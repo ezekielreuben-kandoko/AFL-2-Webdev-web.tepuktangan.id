@@ -10,11 +10,17 @@ use Illuminate\Validation\ValidationException;
 
 class AdminClientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $clients = Client::latest()->get();
+        $search = $request->input('search');
 
-        return view('admin.clients.index', compact('clients'));
+        $clients = Client::query()
+            ->when($search, fn ($q) => $q->where('client_name', 'like', "%{$search}%"))
+            ->latest()
+            ->paginate(4)
+            ->withQueryString();
+
+        return view('admin.clients.index', compact('clients', 'search'));
     }
 
     public function create()
@@ -24,7 +30,14 @@ class AdminClientController extends Controller
 
     public function store(Request $request, GoogleDriveService $drive)
     {
-        $validated = $this->validateClient($request);
+        $validated = $request->validate([
+            'client_name' => ['required', 'string', 'max:255'],
+            'client_type' => ['required', 'string', 'max:50'],
+            'month_date' => ['nullable', 'string', 'max:255'],
+            'drive_links' => ['nullable', 'string'],
+            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
+        ]);
+
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
         $client = Client::create([
@@ -59,7 +72,14 @@ class AdminClientController extends Controller
 
     public function update(Request $request, Client $client, GoogleDriveService $drive)
     {
-        $validated = $this->validateClient($request);
+        $validated = $request->validate([
+            'client_name' => ['required', 'string', 'max:255'],
+            'client_type' => ['required', 'string', 'max:50'],
+            'month_date' => ['nullable', 'string', 'max:255'],
+            'drive_links' => ['nullable', 'string'],
+            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
+        ]);
+
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
         $previousLinks = $client->driveSources()->orderBy('sort_order')->pluck('url')->implode("\n");
@@ -103,20 +123,6 @@ class AdminClientController extends Controller
 
         return redirect()->route('admin.clients.index')
             ->with('success', 'Klien berhasil dihapus.');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validateClient(Request $request): array
-    {
-        return $request->validate([
-            'client_name' => ['required', 'string', 'max:255'],
-            'client_type' => ['required', 'string', 'max:50'],
-            'month_date' => ['nullable', 'string', 'max:255'],
-            'drive_links' => ['nullable', 'string'],
-            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
-        ]);
     }
 
     /**

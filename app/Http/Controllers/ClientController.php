@@ -4,17 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class ClientController extends Controller
 {
-    public function galleryClients(): View
+    public function galleryClients(Request $request): View
     {
-        return $this->listClients('gallery', 'gallery', 'gallery.detail', 'No client stories yet.');
+        return $this->listClients($request, 'gallery', 'gallery', 'gallery.detail', 'No client stories yet.');
     }
 
-    public function photoboothClients(): View
+    public function photoboothClients(Request $request): View
     {
         return $this->listClients(
+            $request,
             'photobooth',
             'photobooth',
             'photobooth.detail',
@@ -22,9 +24,10 @@ class ClientController extends Controller
         );
     }
 
-    public function lumenaraClients(): View
+    public function lumenaraClients(Request $request): View
     {
         return $this->listClients(
+            $request,
             'lumenara',
             'lumenara',
             'lumenara.detail',
@@ -32,9 +35,10 @@ class ClientController extends Controller
         );
     }
 
-    public function livestreamingClients(): View
+    public function livestreamingClients(Request $request): View
     {
         return $this->listClients(
+            $request,
             'livestream',
             'livestreaming',
             'livestreaming.detail',
@@ -62,12 +66,13 @@ class ClientController extends Controller
         return $this->showClient('livestream', $client, 'livestreamdetail');
     }
 
-    private function listClients(string $type, string $view, string $detailRoute, string $emptyMessage): View
+    private function listClients(Request $request, string $type, string $view, string $detailRoute, string $emptyMessage): View
     {
         $clients = Client::query()
             ->where('client_type', $type)
             ->latest()
-            ->get();
+            ->paginate(4)
+            ->withQueryString();
 
         return view($view, [
             'clients' => $clients,

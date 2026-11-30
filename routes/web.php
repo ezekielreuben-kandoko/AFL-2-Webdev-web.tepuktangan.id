@@ -27,13 +27,15 @@ Route::get('/lumenara/{client}', [ClientController::class, 'lumenaraDetail'])->n
 Route::get('/livestreaming', [ClientController::class, 'livestreamingClients'])->name('livestreaming');
 Route::get('/livestreaming/{client}', [ClientController::class, 'livestreamDetail'])->name('livestreaming.detail');
 
-// Auth (admin login)
+// Auth (admin login & register)
 Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
 Route::post('/login', [AdminAuthController::class, 'store'])->name('login.store');
+Route::get('/register', [AdminAuthController::class, 'registerCreate'])->name('register');
+Route::post('/register', [AdminAuthController::class, 'registerStore'])->name('register.store');
 Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
 
-// Admin routes (dilindungi auth)
-Route::middleware(['auth'])->group(function () {
+// Admin routes (dilindungi auth + middleware custom)
+Route::middleware(['auth', 'log.admin.access'])->group(function () {
     Route::get('/admin', function () {
         return redirect()->route('admin.clients.index');
     })->name('admin.dashboard');

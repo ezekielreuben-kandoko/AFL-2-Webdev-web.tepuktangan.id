@@ -67,5 +67,22 @@
             href="{{ route('inquiry') }}"
             @if (request()->routeIs('inquiry')) aria-current="page" @endif
         >Inquiry</a>
+
+        <!-- Auth links di sisi kanan navbar -->
+        <div class="nav__auth">
+            @auth
+                <a href="{{ route('admin.clients.index') }}" class="nav__link nav__avatar" title="Profil {{ auth()->user()->name }}">
+                    <span class="avatar">?</span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}" style="display:inline;" onsubmit="return confirm('Yakin ingin keluar?')">
+                    @csrf
+                    <button type="submit" class="nav__link nav__logout">Keluar</button>
+                </form>
+            @endauth
+
+            @guest
+                <a href="{{ route('login') }}" class="nav__link">Login</a>
+            @endguest
+        </div>
     </div>
 </nav>

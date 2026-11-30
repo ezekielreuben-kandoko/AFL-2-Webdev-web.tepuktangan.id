@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Login Admin | Tepuk Tangan')
+@section('title', 'Login | Tepuk Tangan')
 
 @section('content')
     <section class="home-intro" style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
@@ -19,7 +19,7 @@
                 </div>
             @endif
 
-            <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 24px;">Masuk Admin</h1>
+            <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 24px;">Masuk</h1>
 
             <form method="POST" action="{{ route('login.store') }}">
                 @csrf
@@ -36,6 +36,10 @@
 
                 <button type="submit" style="background:#263317;color:#fff;border:none;padding:14px 24px;border-radius:6px;font-family:'Bodoni Moda',Georgia,serif;font-size:18px;cursor:pointer;width:100%;">Masuk</button>
             </form>
+
+            <p style="margin-top:16px;text-align:center;font-size:14px;">
+                Belum punya akun? <a href="{{ route('register') }}" style="color:#263317;text-decoration:underline;">Buat akun disini</a>
+            </p>
         </div>
     </section>
 @endsection
