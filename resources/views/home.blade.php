@@ -12,7 +12,7 @@
         fetchpriority="high"
     />
     <style>
-        .home-hero { position: relative; height: 100svh; min-height: 600px; overflow: hidden; background: #18211f; }
+        .home-hero { position: relative; height: calc(100svh - var(--nav-height, 74px)); min-height: 600px; overflow: hidden; background: #18211f; }
         .home-hero-track { display: flex; width: 100%; height: 100%; }
         .home-hero-slide { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
         .home-hero-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
@@ -21,6 +21,7 @@
 
 @section('content')
     <div class="home-page">
+        <h1 class="visually-hidden">Tepuk Tangan — Wedding Photography &amp; Videography</h1>
         <section class="home-hero" aria-label="Featured wedding stories">
             <div class="home-hero-track" aria-live="off">
                 @foreach ($heroSlides as $index => $slide)
@@ -38,9 +39,8 @@
             <div class="home-hero-vignette" aria-hidden="true"></div>
         </section>
 
-        <section class="home-intro" id="our-approach" aria-labelledby="home-intro-title">
+        <section class="home-intro" id="our-approach" aria-label="About Tepuk Tangan">
             <div class="home-intro-copy">
-                <h1 id="home-intro-title">Where fleeting golden hours become classic, living heirlooms.</h1>
                 <div class="home-intro-story">
                     <p class="home-eyebrow">Who we are</p>
                     <p>We are a collective of passionate, creative photographers and videographers collaborating together to realize your once-in-a-lifetime story. Founded in January 2020 in Indonesia, Tepuk Tangan have continuously challenged our team to capture your golden moments—and it is always a genuine pleasure to preserve every frame.</p>
@@ -50,10 +50,6 @@
                     <p>Rooted in a simple, classic, and timeless style, we deeply value how our creative minds grow-nurturing our craft, emotions, and passion together. We believe in the quiet magic of capturing every beautiful moment through each artist's unique strengths.</p>
                 </div>
             </div>
-            <figure class="home-intro-figure">
-                <x-home-image file="DIA00056.jpg" alt="Wedding photography by Tepuk Tangan" class="home-intro-portrait" sizes="(max-width: 680px) 100vw, 440px" grayscale />
-                <x-home-image file="DIA00223.jpg" alt="" aria-hidden="true" class="home-intro-detail" sizes="(max-width: 680px) 33vw, 160px" grayscale />
-            </figure>
         </section>
 
         <section class="home-darkroom" id="selected-works" aria-labelledby="home-darkroom-title">

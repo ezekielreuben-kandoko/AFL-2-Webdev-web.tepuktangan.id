@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="{{ asset('mydesign/style.css') }}?v={{ filemtime(public_path('mydesign/style.css')) }}" />
     @stack('head')
 </head>
-<body>
+<body class="@yield('body-class')">
     @include('components.navbar')
 
     <main>

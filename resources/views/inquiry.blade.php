@@ -26,7 +26,7 @@
                 class="inquiry-form"
                 action="{{ route('inquiry.store') }}"
                 method="POST"
-                data-whatsapp-number="6285748430957"
+                data-whatsapp-number="{{ \App\Support\Brand::whatsappNumber() }}"
             >
                 @csrf
                 <div class="inquiry-name-fields">
@@ -58,7 +58,7 @@
                     </label>
                     <label class="inquiry-field">
                         <span>WhatsApp Number</span>
-                        <input type="tel" name="whatsapp" autocomplete="tel" placeholder="+6285748430957" />
+                        <input type="tel" name="whatsapp" autocomplete="tel" placeholder="+{{ \App\Support\Brand::whatsappNumber() }}" />
                     </label>
                 </div>
 
@@ -112,7 +112,7 @@
                     <button class="inquiry-submit" type="submit">Send Inquiry <span aria-hidden="true">→</span></button>
                     <p class="inquiry-response-note">
                         We typically respond within 24–48 hours. For urgent commercial bookings,
-                        <a href="https://wa.me/6285748430957">reach us directly via WhatsApp</a>.
+                        <a href="{{ \App\Support\Brand::whatsappUrl() }}">reach us directly via WhatsApp</a>.
                     </p>
                 </div>
             </form>
