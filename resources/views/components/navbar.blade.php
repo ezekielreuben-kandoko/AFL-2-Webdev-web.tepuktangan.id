@@ -17,6 +17,15 @@
             'alt' => 'Tepuk Tangan',
         ],
     };
+
+    $active = [
+        'home'         => request()->routeIs('home', 'root'),
+        'gallery'      => request()->routeIs('gallery', 'gallery.detail'),
+        'photobooth'   => request()->routeIs('photobooth', 'photobooth.detail'),
+        'livestreaming'=> request()->routeIs('livestreaming', 'livestreaming.detail'),
+        'lumenara'     => request()->routeIs('lumenara', 'lumenara.detail'),
+        'inquiry'      => request()->routeIs('inquiry'),
+    ];
 @endphp
 
 <nav class="nav" aria-label="Navigasi utama">
@@ -38,34 +47,34 @@
     </button>
     <div class="nav__menu" id="primary-navigation">
         <a
-            @class(['nav__link', 'is-active' => request()->routeIs('home', 'root')])
+            @class(['nav__link', 'is-active' => $active['home']])
             href="{{ route('home') }}"
-            @if (request()->routeIs('home', 'root')) aria-current="page" @endif
+            @if ($active['home']) aria-current="page" @endif
         >Home</a>
         <a
-            @class(['nav__link', 'is-active' => request()->routeIs('gallery', 'gallery.detail')])
+            @class(['nav__link', 'is-active' => $active['gallery']])
             href="{{ route('gallery') }}"
-            @if (request()->routeIs('gallery', 'gallery.detail')) aria-current="page" @endif
+            @if ($active['gallery']) aria-current="page" @endif
         >Gallery</a>
         <a
-            @class(['nav__link', 'is-active' => request()->routeIs('photobooth', 'photobooth.detail')])
+            @class(['nav__link', 'is-active' => $active['photobooth']])
             href="{{ route('photobooth') }}"
-            @if (request()->routeIs('photobooth', 'photobooth.detail')) aria-current="page" @endif
+            @if ($active['photobooth']) aria-current="page" @endif
         >Photobooth</a>
         <a
-            @class(['nav__link', 'is-active' => request()->routeIs('livestreaming', 'livestreaming.detail')])
+            @class(['nav__link', 'is-active' => $active['livestreaming']])
             href="{{ route('livestreaming') }}"
-            @if (request()->routeIs('livestreaming', 'livestreaming.detail')) aria-current="page" @endif
+            @if ($active['livestreaming']) aria-current="page" @endif
         >LiveStreaming</a>
         <a
-            @class(['nav__link', 'is-active' => request()->routeIs('lumenara', 'lumenara.detail')])
+            @class(['nav__link', 'is-active' => $active['lumenara']])
             href="{{ route('lumenara') }}"
-            @if (request()->routeIs('lumenara', 'lumenara.detail')) aria-current="page" @endif
+            @if ($active['lumenara']) aria-current="page" @endif
         >Lumenara</a>
         <a
-            @class(['nav__link', 'is-active' => request()->routeIs('inquiry')])
+            @class(['nav__link', 'is-active' => $active['inquiry']])
             href="{{ route('inquiry') }}"
-            @if (request()->routeIs('inquiry')) aria-current="page" @endif
+            @if ($active['inquiry']) aria-current="page" @endif
         >Inquiry</a>
 
         <!-- Auth links di sisi kanan navbar -->

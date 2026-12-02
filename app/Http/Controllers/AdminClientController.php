@@ -30,13 +30,7 @@ class AdminClientController extends Controller
 
     public function store(Request $request, GoogleDriveService $drive)
     {
-        $validated = $request->validate([
-            'client_name' => ['required', 'string', 'max:255'],
-            'client_type' => ['required', 'string', 'max:50'],
-            'month_date' => ['nullable', 'string', 'max:255'],
-            'drive_links' => ['nullable', 'string'],
-            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
-        ]);
+        $validated = $request->validate($this->clientValidationRules());
 
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
@@ -72,13 +66,7 @@ class AdminClientController extends Controller
 
     public function update(Request $request, Client $client, GoogleDriveService $drive)
     {
-        $validated = $request->validate([
-            'client_name' => ['required', 'string', 'max:255'],
-            'client_type' => ['required', 'string', 'max:50'],
-            'month_date' => ['nullable', 'string', 'max:255'],
-            'drive_links' => ['nullable', 'string'],
-            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
-        ]);
+        $validated = $request->validate($this->clientValidationRules());
 
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
@@ -123,6 +111,17 @@ class AdminClientController extends Controller
 
         return redirect()->route('admin.clients.index')
             ->with('success', 'Klien berhasil dihapus.');
+    }
+
+    private function clientValidationRules(): array
+    {
+        return [
+            'client_name' => ['required', 'string', 'max:255'],
+            'client_type' => ['required', 'string', 'max:50'],
+            'month_date' => ['nullable', 'string', 'max:255'],
+            'drive_links' => ['nullable', 'string'],
+            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
+        ];
     }
 
     /**
