@@ -22,10 +22,10 @@
                     style="background:#fef3c7;color:#92400e;padding:12px;border-radius:8px;margin-bottom:24px;">{{ session('warning') }}</div>
             @endif
 
-            <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 32px;">
+            <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 8px;">
                 Aset: {{ $client->client_name }}</h1>
 
-            <div style="background:#f5f2ec;border:1px solid #d4cfc7;border-radius:8px;padding:20px;margin-bottom:32px;">
+            <div style="background:#f5f2ec;border:1px solid #d4cfc7;border-radius:8px;padding:20px;margin-bottom:8px;">
                 <h2 style="font-family:'Bodoni Moda',Georgia,serif;font-size:20px;margin:0 0 12px;color:#2b2a26;">Sumber
                     Google Drive</h2>
 
@@ -53,26 +53,28 @@
                     </form>
                 @else
                     <p style="margin:0;font-size:14px;color:#8a8274;">
-                        Belum ada link Google Drive.
-                        <a href="{{ route('admin.clients.edit', $client) }}" style="color:#263317;font-weight:600;">Edit
-                            klien</a> untuk menambahkan.
+                        Belum ada link Google Drive yang ditetapkan untuk klien ini. Semua aset diambil dari link Google Drive (bukan upload lokal).
+                        <a href="{{ route('admin.clients.edit', $client) }}" style="color:#263317;font-weight:600;">Edit klien</a> untuk menambahkan link Google Drive.
                     </p>
                 @endif
             </div>
 
-            <a href="{{ route('admin.clients.edit', $client) }}" class="nav__link"
-               style="display:inline-block;margin-top:8px;padding:8px 16px;cursor:pointer;font-weight:600;background-color: orange;border:1px solid orange;">Edit
-                Klien</a>
-            <form method="POST" action="{{ route('admin.clients.destroy', $client) }}" style="display:inline;">
-                @csrf
-                @method('DELETE')
-                <button type="submit"
-                        class="nav__link"
-                        onclick="return confirm('Hapus klien ini? Aset terkait juga akan terhapus.')"
-                        style="display:inline-block;margin-top:8px;padding:8px 16px;cursor:pointer;font-weight:600;background-color:red;color:#fff;border:1px solid red;">Delete
-                    Klien</button>
-            </form>
-            <h2 style="font-family:'Bodoni Moda',Georgia,serif;font-size:24px;margin:48px 0 24px;color:#2b2a26;">Aset
+            <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;">
+                <a href="{{ route('admin.clients.edit', $client) }}"
+                   style="display:inline-block;padding:10px 20px;cursor:pointer;font-weight:600;background-color:#f59e0b;color:#fff;border:none;border-radius:6px;font-family:'Bodoni Moda',Georgia,serif;font-size:16px;text-decoration:none;text-align:center;">
+                    Edit Klien
+                </a>
+                <form method="POST" action="{{ route('admin.clients.destroy', $client) }}" style="margin:0;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            onclick="return confirm('Hapus klien ini? Aset terkait juga akan terhapus.')"
+                            style="padding:10px 20px;cursor:pointer;font-weight:600;background-color:#dc2626;color:#fff;border:none;border-radius:6px;font-family:'Bodoni Moda',Georgia,serif;font-size:16px;">
+                        Hapus Klien
+                    </button>
+                </form>
+            </div>
+            <h2 style="font-family:'Bodoni Moda',Georgia,serif;font-size:24px;margin:12px 0 12px;color:#2b2a26;">Aset
                 Saat Ini</h2>
             <div class="gallery-card-grid-admin">
                 @forelse ($client->assets->sortBy('sort_order') as $asset)

@@ -7,6 +7,7 @@ use App\Services\GoogleDriveService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\UploadedFile;
 
 class AdminClientController extends Controller
 {
@@ -38,7 +39,7 @@ class AdminClientController extends Controller
             'client_name' => $validated['client_name'],
             'client_type' => $validated['client_type'],
             'month_date' => $validated['month_date'] ?? null,
-            'cover_drive_file_id' => $this->coverFileId($validated, $drive),
+            'cover_image' => $this->uploadCoverImage($validated['cover_image'] ?? null),
         ]);
 
         $hasSources = $this->saveDriveSources($client, $links);
@@ -78,8 +79,14 @@ class AdminClientController extends Controller
             'month_date' => $validated['month_date'] ?? null,
         ]);
 
-        if (! empty($validated['cover_drive_url'])) {
-            $client->update(['cover_drive_file_id' => $this->coverFileId($validated, $drive)]);
+        if ($validated['cover_image'] instanceof UploadedFile) {
+            if ($client->cover_image) {
+                Storage::disk('public')->delete($client->cover_image);
+            }
+            $client->update([
+                'cover_image' => $this->uploadCoverImage($validated['cover_image']),
+                'cover_drive_file_id' => null,
+            ]);
         }
 
         $hasSources = $this->saveDriveSources($client, $links);
@@ -120,28 +127,20 @@ class AdminClientController extends Controller
             'client_type' => ['required', 'string', 'max:50'],
             'month_date' => ['nullable', 'string', 'max:255'],
             'drive_links' => ['nullable', 'string'],
-            'cover_drive_url' => ['nullable', 'string', 'max:2048'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:8192'],
         ];
     }
 
     /**
-     * @param  array<string, mixed>  $validated
+     * @param  \Illuminate\Http\UploadedFile|null  $file
      */
-    private function coverFileId(array $validated, GoogleDriveService $drive): ?string
+    private function uploadCoverImage(?UploadedFile $file): ?string
     {
-        if (empty($validated['cover_drive_url'])) {
+        if (! $file) {
             return null;
         }
 
-        $cover = $drive->parseLink($validated['cover_drive_url']);
-
-        if (! $cover['id']) {
-            throw ValidationException::withMessages([
-                'cover_drive_url' => 'Link cover Google Drive tidak valid.',
-            ]);
-        }
-
-        return $cover['id'];
+        return $file->store('covers', 'public');
     }
 
     /**

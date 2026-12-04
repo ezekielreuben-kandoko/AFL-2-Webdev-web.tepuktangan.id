@@ -63,6 +63,18 @@ class Client extends Model
 
     public function getCoverUrlAttribute(): ?string
     {
+        if ($this->cover_image) {
+            $variant = ImageVariant::path($this->cover_image, ImageVariant::COVER_WIDTH);
+
+            if (Storage::disk('public')->exists($variant)) {
+                return asset('storage/'.$variant);
+            }
+
+            if (Storage::disk('public')->exists($this->cover_image)) {
+                return asset('storage/'.$this->cover_image);
+            }
+        }
+
         if ($this->cover_drive_file_id) {
             $path = 'drive/'.$this->cover_drive_file_id.'-w800.jpg';
 
@@ -71,20 +83,6 @@ class Client extends Model
             }
 
             return 'https://lh3.googleusercontent.com/d/'.$this->cover_drive_file_id.'=w800';
-        }
-
-        if (! $this->cover_image) {
-            return null;
-        }
-
-        $variant = ImageVariant::path($this->cover_image, ImageVariant::COVER_WIDTH);
-
-        if (Storage::disk('public')->exists($variant)) {
-            return asset('storage/'.$variant);
-        }
-
-        if (Storage::disk('public')->exists($this->cover_image)) {
-            return asset('storage/'.$this->cover_image);
         }
 
         return null;

@@ -23,7 +23,7 @@
 
             <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 32px;">Edit Klien</h1>
 
-            <form method="POST" action="{{ route('admin.clients.update', $client) }}">
+            <form method="POST" action="{{ route('admin.clients.update', $client) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
@@ -59,14 +59,7 @@
                     </p>
                 </div>
 
-                <div style="margin-bottom:24px;">
-                    <label style="display:block;margin-bottom:6px;font-size:14px;color:#2b2a26;">Link Cover (opsional)</label>
-                    <input type="url" name="cover_drive_url" value="{{ old('cover_drive_url') }}" placeholder="https://drive.google.com/file/d/..." style="width:100%;padding:12px;border:1px solid #d4cfc7;border-radius:6px;font-family:inherit;font-size:16px;">
-                    <p style="margin:6px 0 0;font-size:13px;color:#8a8274;">Kalau dikosongkan, cover otomatis memakai foto pertama dari folder.</p>
-                    @if ($client->cover_url)
-                        <img src="{{ $client->cover_url }}" alt="Cover" referrerpolicy="no-referrer" style="max-width:200px;border-radius:8px;margin-top:12px;display:block;">
-                    @endif
-                </div>
+                @include('components.cover-upload', ['preview' => $client->cover_url])
 
                 <div style="display:flex;gap:12px;">
                     <button type="submit" style="background:#263317;color:#fff;border:none;padding:14px 24px;border-radius:6px;font-family:'Bodoni Moda',Georgia,serif;font-size:18px;cursor:pointer;flex:1;">Perbarui Klien</button>
