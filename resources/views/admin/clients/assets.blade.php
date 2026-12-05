@@ -3,24 +3,9 @@
 @section('title', 'Aset ' . $client->client_name . ' | Admin Tepuk Tangan')
 
 @section('content')
-    @include('components.navbar_admin')
-
     <section class="" style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
         <div class="home-intro-copy">
-            @if (session('success'))
-                <div
-                    style="background:#dcfce7;color:#166534;padding:12px;border-radius:8px;margin-bottom:24px;">{{ session('success') }}</div>
-            @endif
-
-            @if (session('error'))
-                <div
-                    style="background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:24px;">{{ session('error') }}</div>
-            @endif
-
-            @if (session('warning'))
-                <div
-                    style="background:#fef3c7;color:#92400e;padding:12px;border-radius:8px;margin-bottom:24px;">{{ session('warning') }}</div>
-            @endif
+            <x-flash />
 
             <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 8px;">
                 Aset: {{ $client->client_name }}</h1>
@@ -78,25 +63,18 @@
                 Saat Ini</h2>
             <div class="gallery-card-grid-admin">
                 @forelse ($client->assets->sortBy('sort_order') as $asset)
+                    @php($isVideo = $asset->file_type === 'video')
                     <div style="position:relative;overflow:hidden;border-radius:8px;background:#2b2a26;aspect-ratio:1;">
-                        @if ($asset->file_type === 'video')
-                            <img
-                                src="{{ $asset->thumbnail_url }}"
-                                alt="{{ $asset->alt ?: $client->client_name }}"
-                                referrerpolicy="no-referrer"
-                                loading="lazy"
-                                style="width:100%;height:100%;object-fit:cover;display:block;"
-                            >
+                        <img
+                            src="{{ $isVideo ? $asset->thumbnail_url : $asset->url }}"
+                            alt="{{ $asset->alt ?: $client->client_name }}"
+                            referrerpolicy="no-referrer"
+                            loading="lazy"
+                            style="width:100%;height:100%;object-fit:cover;display:block;"
+                        >
+                        @if ($isVideo)
                             <span
                                 style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;padding:4px 8px;border-radius:4px;font-size:11px;letter-spacing:.08em;">VIDEO</span>
-                        @else
-                            <img
-                                src="{{ $asset->url }}"
-                                alt="{{ $asset->alt ?: $client->client_name }}"
-                                referrerpolicy="no-referrer"
-                                loading="lazy"
-                                style="width:100%;height:100%;object-fit:cover;display:block;"
-                            >
                         @endif
                         <form method="POST" action="{{ route('admin.assets.destroy', $asset) }}"
                               style="position:absolute;top:8px;right:8px;margin:0;">

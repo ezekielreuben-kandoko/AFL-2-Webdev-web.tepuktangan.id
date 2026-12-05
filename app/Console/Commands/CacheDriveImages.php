@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Client;
 use App\Models\ClientAsset;
+use App\Support\ImageVariant;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
@@ -15,12 +16,6 @@ class CacheDriveImages extends Command
     protected $signature = 'drive:cache-images {--force : Unduh ulang gambar yang sudah tersimpan}';
 
     protected $description = 'Simpan thumbnail Google Drive ke storage lokal agar halaman galeri tidak lambat.';
-
-    private const THUMBNAIL_WIDTH = 600;
-
-    private const FEATURE_WIDTH = 1200;
-
-    private const COVER_WIDTH = 800;
 
     private const CONCURRENCY = 20;
 
@@ -40,12 +35,12 @@ class CacheDriveImages extends Command
         $tasks = [];
 
         foreach ($photos as $photo) {
-            $this->addTask($tasks, $photo->drive_file_id, self::THUMBNAIL_WIDTH);
+            $this->addTask($tasks, $photo->drive_file_id, ImageVariant::THUMBNAIL_WIDTH);
         }
 
         foreach ($clients as $client) {
-            $this->addTask($tasks, $client->photos->first()?->drive_file_id, self::FEATURE_WIDTH);
-            $this->addTask($tasks, $client->cover_drive_file_id, self::COVER_WIDTH);
+            $this->addTask($tasks, $client->photos->first()?->drive_file_id, ImageVariant::FEATURE_WIDTH);
+            $this->addTask($tasks, $client->cover_drive_file_id, ImageVariant::COVER_WIDTH);
         }
 
         $tasks = array_values(array_filter(
@@ -122,7 +117,7 @@ class CacheDriveImages extends Command
             'id' => $driveId,
             'width' => $width,
             'path' => $path,
-            'url' => 'https://lh3.googleusercontent.com/d/'.$driveId.'=w'.$width,
+            'url' => ImageVariant::googleDriveUrl($driveId, $width),
         ];
     }
 }

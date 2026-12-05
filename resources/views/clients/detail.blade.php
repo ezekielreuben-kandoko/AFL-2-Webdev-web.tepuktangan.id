@@ -5,5 +5,5 @@
 @section('body-class', 'page-dark')
 
 @section('content')
-    @include('components.client-detail', ['client' => $client, 'listingRoute' => 'livestreaming'])
+    @include('components.client-detail', ['client' => $client, 'listingRoute' => $listingRoute])
 @endsection

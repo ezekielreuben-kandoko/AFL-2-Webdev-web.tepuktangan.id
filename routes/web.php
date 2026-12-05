@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('root');
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 
-Route::view('/inquiry', 'inquiry')->name('inquiry');
+Route::view('/inquiry', 'main.inquiry')->name('inquiry');
 Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 
 Route::get('/gallery', [ClientController::class, 'galleryClients'])->name('gallery');

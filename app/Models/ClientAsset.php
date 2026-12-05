@@ -7,7 +7,6 @@ use Database\Factories\ClientAssetFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class ClientAsset extends Model
 {
@@ -36,7 +35,8 @@ class ClientAsset extends Model
         if ($this->drive_file_id) {
             return $this->file_type === 'video'
                 ? $this->embed_url
-                : ($this->cachedDriveImage(1200) ?? 'https://lh3.googleusercontent.com/d/'.$this->drive_file_id.'=w1200');
+                : ($this->cachedDriveImage(ImageVariant::FEATURE_WIDTH)
+                    ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::FEATURE_WIDTH));
         }
 
         return $this->localVariantUrl(ImageVariant::FEATURE_WIDTH)
@@ -55,7 +55,8 @@ class ClientAsset extends Model
     public function getThumbnailUrlAttribute(): string
     {
         if ($this->drive_file_id) {
-            return $this->cachedDriveImage(600) ?? 'https://lh3.googleusercontent.com/d/'.$this->drive_file_id.'=w600';
+            return $this->cachedDriveImage(ImageVariant::THUMBNAIL_WIDTH)
+                ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::THUMBNAIL_WIDTH);
         }
 
         return $this->localVariantUrl(ImageVariant::THUMBNAIL_WIDTH)
@@ -70,7 +71,7 @@ class ClientAsset extends Model
 
         $path = 'drive/'.$this->drive_file_id.'-w'.$width.'.jpg';
 
-        return Storage::disk('public')->exists($path) ? asset('storage/'.$path) : null;
+        return ImageVariant::publicUrl($path);
     }
 
     private function localVariantUrl(int $width): ?string
@@ -79,8 +80,6 @@ class ClientAsset extends Model
             return null;
         }
 
-        $path = ImageVariant::path($this->file_path, $width);
-
-        return Storage::disk('public')->exists($path) ? asset('storage/'.$path) : null;
+        return ImageVariant::publicUrl(ImageVariant::path($this->file_path, $width));
     }
 }

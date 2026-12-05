@@ -19,6 +19,22 @@ class ImageVariant
         return sprintf('thumbnails/%d/%s.webp', $width, sha1($sourcePath));
     }
 
+    public static function publicUrl(string $path): ?string
+    {
+        return Storage::disk('public')->exists($path) ? asset('storage/'.$path) : null;
+    }
+
+    public static function googleDriveUrl(string $driveId, int $width): string
+    {
+        return 'https://lh3.googleusercontent.com/d/'.$driveId.'=w'.$width;
+    }
+
+    public static function driveUrl(string $driveId, int $width): string
+    {
+        return self::publicUrl('drive/'.$driveId.'-w'.$width.'.jpg')
+            ?? self::googleDriveUrl($driveId, $width);
+    }
+
     public static function generate(string $sourcePath, int $width, bool $force = false): ?string
     {
         $disk = Storage::disk('public');
@@ -86,13 +102,22 @@ class ImageVariant
         return $targetPath;
     }
 
-    private static function createImage(string $file): ?\GdImage
+    /**
+     * @param  array<int, string>  $extensions
+     */
+    public static function createImage(string $file, array $extensions = ['jpg', 'jpeg', 'png', 'webp']): ?\GdImage
     {
         if (! is_file($file)) {
             return null;
         }
 
-        $image = match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+
+        if (! in_array($extension, $extensions, true)) {
+            return null;
+        }
+
+        $image = match ($extension) {
             'jpg', 'jpeg' => @imagecreatefromjpeg($file),
             'png' => @imagecreatefrompng($file),
             'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file) : null,

@@ -78,26 +78,26 @@
             });
         }
 
-        function handle(file) {
+        async function handle(file) {
             if (!file) return;
 
-            compress(file).then(function (f) {
-                try {
-                    var dt = new DataTransfer();
-                    dt.items.add(f);
-                    input.files = dt.files;
-                } catch (e) {}
+            var f = await compress(file);
 
-                nameEl.textContent = f.name;
-                nameEl.style.color = '#263317';
-                nameEl.style.fontWeight = '600';
+            try {
+                var dt = new DataTransfer();
+                dt.items.add(f);
+                input.files = dt.files;
+            } catch (e) {}
 
-                if (preview) {
-                    if (preview.src.indexOf('blob:') === 0) URL.revokeObjectURL(preview.src);
-                    preview.src = URL.createObjectURL(f);
-                    preview.style.display = 'block';
-                }
-            });
+            nameEl.textContent = f.name;
+            nameEl.style.color = '#263317';
+            nameEl.style.fontWeight = '600';
+
+            if (preview) {
+                if (preview.src.indexOf('blob:') === 0) URL.revokeObjectURL(preview.src);
+                preview.src = URL.createObjectURL(f);
+                preview.style.display = 'block';
+            }
         }
 
         input.addEventListener('change', function () {

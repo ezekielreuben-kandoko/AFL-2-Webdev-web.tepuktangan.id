@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\ImageVariant;
 use Illuminate\Console\Command;
 
 class OptimizeHomeImages extends Command
@@ -46,7 +47,7 @@ class OptimizeHomeImages extends Command
         $generated = 0;
 
         foreach ($files as $file) {
-            $image = $this->createImage($file);
+            $image = ImageVariant::createImage($file, ['jpg', 'jpeg', 'png']);
 
             if ($image === null) {
                 $this->warn('Lewati '.basename($file).' (format tidak didukung).');
@@ -101,20 +102,5 @@ class OptimizeHomeImages extends Command
         $this->info("Selesai. {$generated} file WebP dibuat di assets/Home/opt.");
 
         return self::SUCCESS;
-    }
-
-    private function createImage(string $file): ?\GdImage
-    {
-        if (! is_file($file)) {
-            return null;
-        }
-
-        $image = match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
-            'jpg', 'jpeg' => @imagecreatefromjpeg($file),
-            'png' => @imagecreatefrompng($file),
-            default => null,
-        };
-
-        return $image instanceof \GdImage ? $image : null;
     }
 }

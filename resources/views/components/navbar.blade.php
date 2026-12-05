@@ -1,30 +1,13 @@
 @php
-    $brand = match (true) {
-        request()->routeIs('photobooth', 'photobooth.detail') => [
-            'logo' => 'logo_photobooth.png',
-            'alt' => 'Lifetime',
-        ],
-        request()->routeIs('livestreaming', 'livestreaming.detail') => [
-            'logo' => 'logo_livestream.png',
-            'alt' => 'Liveplus',
-        ],
-        request()->routeIs('lumenara', 'lumenara.detail') => [
-            'logo' => 'lumenaara_white.png',
-            'alt' => 'Lumenara',
-        ],
-        default => [
-            'logo' => 'tepuktangan_white.png',
-            'alt' => 'Tepuk Tangan',
-        ],
-    };
+    $brand = \App\Support\Brand::logo();
 
-    $active = [
-        'home'         => request()->routeIs('home', 'root'),
-        'gallery'      => request()->routeIs('gallery', 'gallery.detail'),
-        'photobooth'   => request()->routeIs('photobooth', 'photobooth.detail'),
-        'livestreaming'=> request()->routeIs('livestreaming', 'livestreaming.detail'),
-        'lumenara'     => request()->routeIs('lumenara', 'lumenara.detail'),
-        'inquiry'      => request()->routeIs('inquiry'),
+    $links = [
+        ['label' => 'Home', 'route' => 'home', 'active' => request()->routeIs('home', 'root')],
+        ['label' => 'Gallery', 'route' => 'gallery', 'active' => request()->routeIs('gallery', 'gallery.detail')],
+        ['label' => 'Photobooth', 'route' => 'photobooth', 'active' => request()->routeIs('photobooth', 'photobooth.detail')],
+        ['label' => 'LiveStreaming', 'route' => 'livestreaming', 'active' => request()->routeIs('livestreaming', 'livestreaming.detail')],
+        ['label' => 'Lumenara', 'route' => 'lumenara', 'active' => request()->routeIs('lumenara', 'lumenara.detail')],
+        ['label' => 'Inquiry', 'route' => 'inquiry', 'active' => request()->routeIs('inquiry')],
     ];
 @endphp
 
@@ -46,36 +29,13 @@
         <span></span>
     </button>
     <div class="nav__menu" id="primary-navigation">
-        <a
-            @class(['nav__link', 'is-active' => $active['home']])
-            href="{{ route('home') }}"
-            @if ($active['home']) aria-current="page" @endif
-        >Home</a>
-        <a
-            @class(['nav__link', 'is-active' => $active['gallery']])
-            href="{{ route('gallery') }}"
-            @if ($active['gallery']) aria-current="page" @endif
-        >Gallery</a>
-        <a
-            @class(['nav__link', 'is-active' => $active['photobooth']])
-            href="{{ route('photobooth') }}"
-            @if ($active['photobooth']) aria-current="page" @endif
-        >Photobooth</a>
-        <a
-            @class(['nav__link', 'is-active' => $active['livestreaming']])
-            href="{{ route('livestreaming') }}"
-            @if ($active['livestreaming']) aria-current="page" @endif
-        >LiveStreaming</a>
-        <a
-            @class(['nav__link', 'is-active' => $active['lumenara']])
-            href="{{ route('lumenara') }}"
-            @if ($active['lumenara']) aria-current="page" @endif
-        >Lumenara</a>
-        <a
-            @class(['nav__link', 'is-active' => $active['inquiry']])
-            href="{{ route('inquiry') }}"
-            @if ($active['inquiry']) aria-current="page" @endif
-        >Inquiry</a>
+        @foreach ($links as $link)
+            <a
+                @class(['nav__link', 'is-active' => $link['active']])
+                href="{{ route($link['route']) }}"
+                @if ($link['active']) aria-current="page" @endif
+            >{{ $link['label'] }}</a>
+        @endforeach
 
         <!-- Auth links di sisi kanan navbar -->
         <div class="nav__auth">

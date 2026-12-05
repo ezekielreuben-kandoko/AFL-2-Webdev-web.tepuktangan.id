@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Services\GoogleDriveService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\UploadedFile;
 
 class AdminClientController extends Controller
 {
@@ -35,23 +35,14 @@ class AdminClientController extends Controller
 
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
-        $client = Client::create([
-            'client_name' => $validated['client_name'],
-            'client_type' => $validated['client_type'],
-            'month_date' => $validated['month_date'] ?? null,
+        $client = Client::create($this->clientAttributes($validated) + [
             'cover_image' => $this->uploadCoverImage($validated['cover_image'] ?? null),
         ]);
 
-        $hasSources = $this->saveDriveSources($client, $links);
-
         $message = 'Klien berhasil ditambahkan.';
 
-        if ($hasSources) {
-            $syncMessage = $this->syncDrive($client, $drive);
-
-            if ($syncMessage) {
-                $message .= ' '.$syncMessage;
-            }
+        if ($this->saveDriveSources($client, $links)) {
+            $message = $this->appendSyncMessage($message, $client, $drive);
         }
 
         return redirect()->route('admin.clients.index')
@@ -71,37 +62,21 @@ class AdminClientController extends Controller
 
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
-        $previousLinks = $client->driveSources()->orderBy('sort_order')->pluck('url')->implode("\n");
+        $previousLinks = $this->driveLinksSignature($client);
 
-        $client->update([
-            'client_name' => $validated['client_name'],
-            'client_type' => $validated['client_type'],
-            'month_date' => $validated['month_date'] ?? null,
-        ]);
+        $client->update($this->clientAttributes($validated));
 
         if ($validated['cover_image'] instanceof UploadedFile) {
-            if ($client->cover_image) {
-                Storage::disk('public')->delete($client->cover_image);
-            }
-            $client->update([
-                'cover_image' => $this->uploadCoverImage($validated['cover_image']),
-                'cover_drive_file_id' => null,
-            ]);
+            $this->replaceCover($client, $validated['cover_image']);
         }
 
         $hasSources = $this->saveDriveSources($client, $links);
-
-        $currentLinks = $client->driveSources()->orderBy('sort_order')->pluck('url')->implode("\n");
-        $sourcesChanged = $previousLinks !== $currentLinks;
+        $sourcesChanged = $previousLinks !== $this->driveLinksSignature($client);
 
         $message = 'Klien berhasil diperbarui.';
 
         if ($hasSources && ($sourcesChanged || ! $client->drive_synced_at)) {
-            $syncMessage = $this->syncDrive($client, $drive);
-
-            if ($syncMessage) {
-                $message .= ' '.$syncMessage;
-            }
+            $message = $this->appendSyncMessage($message, $client, $drive);
         }
 
         return redirect()->route('admin.clients.index')
@@ -110,9 +85,7 @@ class AdminClientController extends Controller
 
     public function destroy(Client $client)
     {
-        if ($client->cover_image) {
-            Storage::disk('public')->delete($client->cover_image);
-        }
+        $this->deleteCover($client);
 
         $client->delete();
 
@@ -132,6 +105,18 @@ class AdminClientController extends Controller
     }
 
     /**
+     * @return array{client_name: string, client_type: string, month_date: string|null}
+     */
+    private function clientAttributes(array $validated): array
+    {
+        return [
+            'client_name' => $validated['client_name'],
+            'client_type' => $validated['client_type'],
+            'month_date' => $validated['month_date'] ?? null,
+        ];
+    }
+
+    /**
      * @param  \Illuminate\Http\UploadedFile|null  $file
      */
     private function uploadCoverImage(?UploadedFile $file): ?string
@@ -141,6 +126,23 @@ class AdminClientController extends Controller
         }
 
         return $file->store('covers', 'public');
+    }
+
+    private function replaceCover(Client $client, UploadedFile $file): void
+    {
+        $this->deleteCover($client);
+
+        $client->update([
+            'cover_image' => $this->uploadCoverImage($file),
+            'cover_drive_file_id' => null,
+        ]);
+    }
+
+    private function deleteCover(Client $client): void
+    {
+        if ($client->cover_image) {
+            Storage::disk('public')->delete($client->cover_image);
+        }
     }
 
     /**
@@ -164,6 +166,11 @@ class AdminClientController extends Controller
                 return ['url' => $line, 'id' => $link['id'], 'type' => $link['type']];
             })
             ->all();
+    }
+
+    private function driveLinksSignature(Client $client): string
+    {
+        return $client->driveSources()->orderBy('sort_order')->pluck('url')->implode("\n");
     }
 
     /**
@@ -207,6 +214,13 @@ class AdminClientController extends Controller
         }
 
         return $keptIds !== [];
+    }
+
+    private function appendSyncMessage(string $message, Client $client, GoogleDriveService $drive): string
+    {
+        $syncMessage = $this->syncDrive($client, $drive);
+
+        return $syncMessage ? $message.' '.$syncMessage : $message;
     }
 
     private function syncDrive(Client $client, GoogleDriveService $drive): ?string

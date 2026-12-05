@@ -3,13 +3,9 @@
 @section('title', 'Kelola Klien | Admin Tepuk Tangan')
 
 @section('content')
-    @include('components.navbar_admin')
-
     <section class="" style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
         <div class="home-intro-copy" style="max-width:1000px;margin:0 auto;">
-            @if (session('success'))
-                <div style="background:#dcfce7;color:#166534;padding:12px;border-radius:8px;margin-bottom:24px;">{{ session('success') }}</div>
-            @endif
+            <x-flash />
 
             <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 32px;">Kelola Klien</h1>
 

@@ -19,6 +19,13 @@ class Brand
         self::LUMENARA => '628115808000',
     ];
 
+    private const LOGOS = [
+        self::TEPUK_TANGAN => ['logo' => 'tepuktangan_white.png', 'alt' => 'Tepuk Tangan'],
+        self::LIFETIME => ['logo' => 'logo_photobooth.png', 'alt' => 'Lifetime'],
+        self::LIVEPLUS => ['logo' => 'logo_livestream.png', 'alt' => 'Liveplus'],
+        self::LUMENARA => ['logo' => 'lumenaara_white.png', 'alt' => 'Lumenara'],
+    ];
+
     public static function current(): string
     {
         $route = request()->route()?->getName() ?? '';
@@ -39,5 +46,13 @@ class Brand
     public static function whatsappUrl(?string $brand = null): string
     {
         return 'https://wa.me/'.self::whatsappNumber($brand);
+    }
+
+    /**
+     * @return array{logo: string, alt: string}
+     */
+    public static function logo(?string $brand = null): array
+    {
+        return self::LOGOS[$brand ?? self::current()] ?? self::LOGOS[self::TEPUK_TANGAN];
     }
 }

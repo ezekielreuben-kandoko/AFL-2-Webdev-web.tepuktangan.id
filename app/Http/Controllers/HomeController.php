@@ -8,7 +8,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        return view('home', [
+        return view('main.home', [
             'heroSlides' => [
                 ['file' => 'DIA00001.jpg', 'sizes' => '100vw'],
                 ['file' => 'DIA00003.jpg', 'sizes' => '100vw'],

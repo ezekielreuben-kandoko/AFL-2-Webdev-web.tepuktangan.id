@@ -7,7 +7,6 @@ use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Client extends Model
 {
@@ -66,23 +65,16 @@ class Client extends Model
         if ($this->cover_image) {
             $variant = ImageVariant::path($this->cover_image, ImageVariant::COVER_WIDTH);
 
-            if (Storage::disk('public')->exists($variant)) {
-                return asset('storage/'.$variant);
-            }
+            $url = ImageVariant::publicUrl($variant)
+                ?? ImageVariant::publicUrl($this->cover_image);
 
-            if (Storage::disk('public')->exists($this->cover_image)) {
-                return asset('storage/'.$this->cover_image);
+            if ($url) {
+                return $url;
             }
         }
 
         if ($this->cover_drive_file_id) {
-            $path = 'drive/'.$this->cover_drive_file_id.'-w800.jpg';
-
-            if (Storage::disk('public')->exists($path)) {
-                return asset('storage/'.$path);
-            }
-
-            return 'https://lh3.googleusercontent.com/d/'.$this->cover_drive_file_id.'=w800';
+            return ImageVariant::driveUrl($this->cover_drive_file_id, ImageVariant::COVER_WIDTH);
         }
 
         return null;
