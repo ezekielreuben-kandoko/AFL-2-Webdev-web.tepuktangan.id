@@ -41,18 +41,71 @@ php artisan boost:install
 
 Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-## Contributing
+## Instalasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Clone repository
 
-## Code of Conduct
+```bash
+git clone https://github.com/ezekielreuben-kandoko/AFL-2-Webdev-web.tepuktangan.id.git
+cd AFL-2-Webdev-web.tepuktangan.id
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Install dependency PHP
 
-## Security Vulnerabilities
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 3. Siapkan file environment
 
-## License
+```bash
+cp .env.example .env
+```
+
+### 4. **BUAT GOOGLE DRIVE API KEY (WAJIB)**
+
+Sebelum menjalankan aplikasi, Anda **harus** membuat Google Drive API Key terlebih dahulu:
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/projectselector2/apis/dashboard?supportedpurview=project)
+2. Pilih atau buat proyek baru
+3. Aktifkan **Google Drive API** di dalam proyek tersebut
+4. Buat **API Key** (Credentials → Create credentials → API key)
+5. Salin API Key yang dihasilkan
+
+### 5. Isi API Key di `.env`
+
+Buka file `.env` dengan editor teks, lalu cari **baris ke-65**:
+
+```env
+GOOGLE_DRIVE_API_KEY=
+```
+
+Isi dengan API Key yang baru dibuat:
+
+```env
+GOOGLE_DRIVE_API_KEY=AIzaSyABCONTOHAPIKEY1234567890xyz
+```
+
+### 6. Generate application key
+
+```bash
+php artisan key:generate
+```
+
+### 7. Jalankan migrasi database (opsional)
+
+```bash
+php artisan migrate --seed
+```
+
+### 8. Jalankan aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka `http://127.0.0.1:8000` di browser untuk memulai.
+
+## Lisensi
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
