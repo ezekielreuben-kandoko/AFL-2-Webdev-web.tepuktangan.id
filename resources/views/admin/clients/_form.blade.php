@@ -3,7 +3,7 @@
     $driveLinks = old('drive_links', $client?->driveSources->pluck('url')->implode("\n"));
 @endphp
 
-<form method="POST" action="{{ $action }}">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
     @if ($method)
         @method($method)
@@ -42,6 +42,8 @@
             @endif
         </p>
     </div>
+
+    @include('components.cover-upload', ['preview' => $client?->cover_url])
 
     @if ($cancelUrl)
         <div style="display:flex;gap:12px;">

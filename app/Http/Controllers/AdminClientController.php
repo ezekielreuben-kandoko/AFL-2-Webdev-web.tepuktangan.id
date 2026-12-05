@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Services\GoogleDriveService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AdminClientController extends Controller
@@ -33,7 +35,9 @@ class AdminClientController extends Controller
 
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
 
-        $client = Client::create($this->clientAttributes($validated));
+        $client = Client::create($this->clientAttributes($validated) + [
+            'cover_image' => $this->uploadCoverImage($validated['cover_image'] ?? null),
+        ]);
 
         $message = 'Klien berhasil ditambahkan.';
 
@@ -62,6 +66,10 @@ class AdminClientController extends Controller
 
         $client->update($this->clientAttributes($validated));
 
+        if (($validated['cover_image'] ?? null) instanceof UploadedFile) {
+            $this->replaceCover($client, $validated['cover_image']);
+        }
+
         $hasSources = $this->saveDriveSources($client, $links);
         $sourcesChanged = $previousLinks !== $this->driveLinksSignature($client);
 
@@ -77,6 +85,8 @@ class AdminClientController extends Controller
 
     public function destroy(Client $client)
     {
+        $this->deleteCover($client);
+
         $client->delete();
 
         return redirect()->route('admin.clients.index')
@@ -90,6 +100,7 @@ class AdminClientController extends Controller
             'client_type' => ['required', 'string', 'max:50'],
             'month_date' => ['nullable', 'string', 'max:255'],
             'drive_links' => ['nullable', 'string'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:8192'],
         ];
     }
 
@@ -103,6 +114,35 @@ class AdminClientController extends Controller
             'client_type' => $validated['client_type'],
             'month_date' => $validated['month_date'] ?? null,
         ];
+    }
+
+    /**
+     * @param  \Illuminate\Http\UploadedFile|null  $file
+     */
+    private function uploadCoverImage(?UploadedFile $file): ?string
+    {
+        if (! $file) {
+            return null;
+        }
+
+        return $file->store('covers', 'public');
+    }
+
+    private function replaceCover(Client $client, UploadedFile $file): void
+    {
+        $this->deleteCover($client);
+
+        $client->update([
+            'cover_image' => $this->uploadCoverImage($file),
+            'cover_drive_file_id' => null,
+        ]);
+    }
+
+    private function deleteCover(Client $client): void
+    {
+        if ($client->cover_image) {
+            Storage::disk('public')->delete($client->cover_image);
+        }
     }
 
     /**
