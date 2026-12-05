@@ -34,21 +34,35 @@
                 @foreach ($client->photos as $asset)
                     @php
                         $isFeature = $loop->first;
-                        $imageUrl = $isFeature ? $asset->url : $asset->thumbnail_url;
+                        $imageUrl = $isFeature ? $asset->collage_url : $asset->thumbnail_url;
                     @endphp
 
-                    <img
-                        class="client-detail__photo{{ $isFeature ? ' client-detail__photo--feature' : ' js-lazy-image' }}"
-                        src="{{ $imageUrl }}"
-                        @if (! $isFeature) data-src="{{ $imageUrl }}" @endif
-                        alt="{{ $asset->alt ?: $client->client_name }}"
-                        referrerpolicy="no-referrer"
-                        loading="{{ $isFeature ? 'eager' : 'lazy' }}"
-                        fetchpriority="{{ $isFeature ? 'high' : 'low' }}"
-                        decoding="async"
+                    <button
+                        type="button"
+                        class="client-detail__photo-button{{ $isFeature ? ' client-detail__photo-button--feature' : '' }}"
+                        data-preview-src="{{ $asset->preview_url }}"
+                        data-download-url="{{ $asset->download_url }}"
+                        aria-label="Perbesar foto {{ $asset->alt ?: $client->client_name }}"
                     >
+                        <img
+                            class="client-detail__photo{{ $isFeature ? ' client-detail__photo--feature' : ' js-lazy-image' }}"
+                            src="{{ $imageUrl }}"
+                            @if (! $isFeature) data-src="{{ $imageUrl }}" @endif
+                            alt="{{ $asset->alt ?: $client->client_name }}"
+                            referrerpolicy="no-referrer"
+                            loading="{{ $isFeature ? 'eager' : 'lazy' }}"
+                            fetchpriority="{{ $isFeature ? 'high' : 'low' }}"
+                            decoding="async"
+                        >
+                    </button>
                 @endforeach
             </div>
+
+            <dialog class="photo-lightbox" id="photo-lightbox" aria-label="Pratinjau foto">
+                <button type="button" class="photo-lightbox__close" aria-label="Tutup pratinjau">&times;</button>
+                <img class="photo-lightbox__image" alt="">
+                <a class="photo-lightbox__download" href="#" target="_blank" rel="noopener">Download foto asli</a>
+            </dialog>
         @endif
     </div>
 

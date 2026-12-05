@@ -56,18 +56,3 @@
         </div>
     </section>
 @endsection
-
-@push('scripts')
-<script>
-    document.querySelectorAll('.gallery-card').forEach(card => {
-        card.addEventListener('mouseenter', () => {
-            card.querySelector('.gallery-card__shade')?.classList.add('opacity-100') || card.querySelector('.gallery-card__shade')?.style.setProperty('opacity', '1');
-            card.querySelector('div[style*="position:absolute;top:8px;right:8px"]')?.style.setProperty('opacity', '1');
-        });
-        card.addEventListener('mouseleave', () => {
-            card.querySelector('.gallery-card__shade')?.style.setProperty('opacity', '0.3');
-            card.querySelector('div[style*="position:absolute;top:8px;right:8px"]')?.style.setProperty('opacity', '0');
-        });
-    });
-</script>
-@endpush

@@ -60,14 +60,39 @@ class ClientAsset extends Model
             ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::THUMBNAIL_WIDTH);
     }
 
+    public function getCollageUrlAttribute(): string
+    {
+        if (! $this->drive_file_id || $this->file_type === 'video') {
+            return $this->url;
+        }
+
+        return $this->cachedDriveImage(ImageVariant::COLLAGE_WIDTH)
+            ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::COLLAGE_WIDTH);
+    }
+
+    public function getPreviewUrlAttribute(): string
+    {
+        if (! $this->drive_file_id || $this->file_type === 'video') {
+            return $this->url;
+        }
+
+        return ImageVariant::googleDrivePreviewUrl($this->drive_file_id);
+    }
+
+    public function getDownloadUrlAttribute(): string
+    {
+        return $this->drive_file_id
+            ? ImageVariant::googleDriveDownloadUrl($this->drive_file_id)
+            : '';
+    }
+
     public function cachedDriveImage(int $width): ?string
     {
         if (! $this->drive_file_id) {
             return null;
         }
 
-        $path = 'drive/'.$this->drive_file_id.'-w'.$width.'.jpg';
-
-        return ImageVariant::publicUrl($path);
+        return ImageVariant::publicUrl(ImageVariant::driveCachePath($this->drive_file_id, $width))
+            ?? ImageVariant::publicUrl(ImageVariant::legacyDriveCachePath($this->drive_file_id, $width));
     }
 }

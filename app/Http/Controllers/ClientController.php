@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 
 class ClientController extends Controller
 {
@@ -38,24 +37,24 @@ class ClientController extends Controller
         ],
     ];
 
-    public function galleryClients(Request $request): View
+    public function galleryClients(): View
     {
-        return $this->listClients($request, 'gallery');
+        return $this->listClients('gallery');
     }
 
-    public function photoboothClients(Request $request): View
+    public function photoboothClients(): View
     {
-        return $this->listClients($request, 'photobooth');
+        return $this->listClients('photobooth');
     }
 
-    public function lumenaraClients(Request $request): View
+    public function lumenaraClients(): View
     {
-        return $this->listClients($request, 'lumenara');
+        return $this->listClients('lumenara');
     }
 
-    public function livestreamingClients(Request $request): View
+    public function livestreamingClients(): View
     {
-        return $this->listClients($request, 'livestream');
+        return $this->listClients('livestream');
     }
 
     public function galleryDetail(Client $client): View
@@ -78,7 +77,7 @@ class ClientController extends Controller
         return $this->showClient('livestream', $client);
     }
 
-    private function listClients(Request $request, string $type): View
+    private function listClients(string $type): View
     {
         $config = self::TYPES[$type];
 

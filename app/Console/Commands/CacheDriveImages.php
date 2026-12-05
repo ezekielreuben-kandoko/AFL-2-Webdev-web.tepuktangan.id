@@ -39,7 +39,10 @@ class CacheDriveImages extends Command
         }
 
         foreach ($clients as $client) {
-            $this->addTask($tasks, $client->photos->first()?->drive_file_id, ImageVariant::FEATURE_WIDTH);
+            $featurePhoto = $client->photos->first();
+
+            $this->addTask($tasks, $featurePhoto?->drive_file_id, ImageVariant::COLLAGE_WIDTH);
+            $this->addTask($tasks, $featurePhoto?->drive_file_id, ImageVariant::FEATURE_WIDTH);
             $this->addTask($tasks, $client->cover_drive_file_id, ImageVariant::COVER_WIDTH);
         }
 
@@ -64,6 +67,7 @@ class CacheDriveImages extends Command
             $responses = Http::pool(function (Pool $pool) use ($chunk) {
                 foreach ($chunk as $index => $task) {
                     $pool->as((string) $index)
+                        ->connectTimeout(10)
                         ->timeout(30)
                         ->retry(2, 200)
                         ->get($task['url']);
@@ -76,8 +80,21 @@ class CacheDriveImages extends Command
                 if ($response instanceof Response
                     && $response->successful()
                     && str_starts_with((string) $response->header('Content-Type'), 'image/')) {
-                    Storage::disk('public')->put($task['path'], $response->body());
-                    $cached++;
+                    $stored = ImageVariant::storeDriveWebp(
+                        $task['id'],
+                        $task['width'],
+                        $response->body(),
+                        $task['max_bytes']
+                    );
+
+                    if ($stored !== null) {
+                        Storage::disk('public')->delete(
+                            ImageVariant::legacyDriveCachePath($task['id'], $task['width'])
+                        );
+                        $cached++;
+                    } else {
+                        $failed++;
+                    }
                 } else {
                     $failed++;
                 }
@@ -99,7 +116,7 @@ class CacheDriveImages extends Command
     }
 
     /**
-     * @param  array<string, array{id: string, width: int, path: string, url: string}>  $tasks
+     * @param  array<string, array{id: string, width: int, path: string, url: string, max_bytes: int|null}>  $tasks
      */
     private function addTask(array &$tasks, ?string $driveId, int $width): void
     {
@@ -107,7 +124,7 @@ class CacheDriveImages extends Command
             return;
         }
 
-        $path = 'drive/'.$driveId.'-w'.$width.'.jpg';
+        $path = ImageVariant::driveCachePath($driveId, $width);
 
         if (isset($tasks[$path])) {
             return;
@@ -118,6 +135,9 @@ class CacheDriveImages extends Command
             'width' => $width,
             'path' => $path,
             'url' => ImageVariant::googleDriveUrl($driveId, $width),
+            'max_bytes' => $width <= ImageVariant::COLLAGE_WIDTH
+                ? ImageVariant::DRIVE_MAX_BYTES
+                : null,
         ];
     }
 }

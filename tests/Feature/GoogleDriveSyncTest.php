@@ -169,7 +169,7 @@ class GoogleDriveSyncTest extends TestCase
 
         $this->get(route('gallery.detail', $client))
             ->assertOk()
-            ->assertSee('https://lh3.googleusercontent.com/d/photo-x=w1200', false)
+            ->assertSee('https://lh3.googleusercontent.com/d/photo-x=w800', false)
             ->assertSee('https://drive.google.com/file/d/video-y/preview', false);
     }
 

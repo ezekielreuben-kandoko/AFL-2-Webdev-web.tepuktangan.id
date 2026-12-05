@@ -202,6 +202,60 @@ function initLazyImages() {
     });
 }
 
+function initPhotoLightbox() {
+    const dialog = document.getElementById('photo-lightbox');
+
+    if (!dialog) {
+        return;
+    }
+
+    const image = dialog.querySelector('.photo-lightbox__image');
+    const download = dialog.querySelector('.photo-lightbox__download');
+    const close = dialog.querySelector('.photo-lightbox__close');
+    const buttons = document.querySelectorAll('.client-detail__photo-button');
+
+    if (!image || !download || !close || buttons.length === 0) {
+        return;
+    }
+
+    const closeDialog = () => dialog.close();
+
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const preview = button.dataset.previewSrc;
+            const downloadUrl = button.dataset.downloadUrl;
+
+            if (!preview || !downloadUrl) {
+                return;
+            }
+
+            const thumbnail = button.querySelector('img');
+
+            image.src = preview;
+            image.alt = thumbnail ? thumbnail.alt : '';
+            download.href = downloadUrl;
+            document.body.classList.add('has-photo-lightbox');
+            dialog.showModal();
+            close.focus();
+        });
+    });
+
+    close.addEventListener('click', closeDialog);
+
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+            closeDialog();
+        }
+    });
+
+    dialog.addEventListener('close', () => {
+        image.removeAttribute('src');
+        image.alt = '';
+        download.removeAttribute('href');
+        document.body.classList.remove('has-photo-lightbox');
+    });
+}
+
 function initInquiryForm() {
     document.querySelectorAll('.inquiry-form').forEach((form) => {
         const number = form.dataset.whatsappNumber;
@@ -284,4 +338,5 @@ function initInquiryForm() {
 initNavigation();
 initHero();
 initLazyImages();
+initPhotoLightbox();
 initInquiryForm();

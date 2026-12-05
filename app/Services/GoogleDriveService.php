@@ -50,7 +50,7 @@ class GoogleDriveService
      *
      * @return array<int, array<string, mixed>>
      */
-    public function listMedia(string $id, string $type = 'folder'): array
+    private function listMedia(string $id, string $type = 'folder'): array
     {
         if ($type === 'file') {
             $file = $this->getFile($id);

@@ -18,10 +18,10 @@ class HomeController extends Controller
             ],
             'galleryPhotos' => ['DIA00313.jpg', 'DIA00368.jpg', 'DIA00384.jpg', 'DIA00396.jpg', 'DIA00462.jpg', 'DIA00465.jpg', 'DIA00478.jpg', 'DIA00486.jpg'],
             'collageFrames' => [
-                ['class' => 'one', 'parallax' => '0.12', 'file' => 'DIA08913.jpg'],
-                ['class' => 'two', 'parallax' => '-0.1', 'file' => 'DIA08966.jpg'],
-                ['class' => 'three', 'parallax' => '0.08', 'file' => 'DIA09013.jpg'],
-                ['class' => 'four', 'parallax' => '-0.14', 'file' => 'DIA09069.jpg'],
+                ['class' => 'one', 'file' => 'DIA08913.jpg'],
+                ['class' => 'two', 'file' => 'DIA08966.jpg'],
+                ['class' => 'three', 'file' => 'DIA09013.jpg'],
+                ['class' => 'four', 'file' => 'DIA09069.jpg'],
             ],
         ]);
     }

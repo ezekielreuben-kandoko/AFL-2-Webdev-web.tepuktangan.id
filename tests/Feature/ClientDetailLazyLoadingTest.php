@@ -35,8 +35,13 @@ class ClientDetailLazyLoadingTest extends TestCase
 
         $this->get(route('gallery.detail', $client))
             ->assertOk()
+            ->assertSee('class="client-detail__photo-button client-detail__photo-button--feature"', false)
             ->assertSee('class="client-detail__photo client-detail__photo--feature"', false)
             ->assertSee('class="client-detail__photo js-lazy-image"', false)
+            ->assertSee('src="https://lh3.googleusercontent.com/d/photo-feature=w800"', false)
+            ->assertSee('data-preview-src="https://lh3.googleusercontent.com/d/photo-feature=w2000"', false)
+            ->assertSee('data-download-url="https://drive.usercontent.google.com/download?id=photo-feature&amp;export=download"', false)
+            ->assertSee('class="photo-lightbox"', false)
             ->assertSee('loading="eager"', false)
             ->assertSee('loading="lazy"', false)
             ->assertSee('fetchpriority="high"', false)
