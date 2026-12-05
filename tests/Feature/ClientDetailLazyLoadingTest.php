@@ -17,14 +17,18 @@ class ClientDetailLazyLoadingTest extends TestCase
 
         ClientAsset::factory()->create([
             'client_id' => $client->id,
-            'file_path' => 'gallery/client/feature.jpg',
+            'source' => 'gdrive',
+            'drive_file_id' => 'photo-feature',
+            'mime_type' => 'image/jpeg',
             'file_type' => 'photo',
             'sort_order' => 1,
         ]);
 
         ClientAsset::factory()->create([
             'client_id' => $client->id,
-            'file_path' => 'gallery/client/second.jpg',
+            'source' => 'gdrive',
+            'drive_file_id' => 'photo-second',
+            'mime_type' => 'image/jpeg',
             'file_type' => 'photo',
             'sort_order' => 2,
         ]);
@@ -37,6 +41,6 @@ class ClientDetailLazyLoadingTest extends TestCase
             ->assertSee('loading="lazy"', false)
             ->assertSee('fetchpriority="high"', false)
             ->assertSee('fetchpriority="low"', false)
-            ->assertSee('data-src="'.asset('storage/gallery/client/second.jpg').'"', false);
+            ->assertSee('data-src="https://lh3.googleusercontent.com/d/photo-second=w600"', false);
     }
 }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\ClientAsset;
 use App\Services\GoogleDriveService;
-use Illuminate\Support\Facades\Storage;
 
 class AdminClientAssetController extends Controller
 {
@@ -27,10 +26,6 @@ class AdminClientAssetController extends Controller
     public function destroy(ClientAsset $clientAsset)
     {
         $clientId = $clientAsset->client_id;
-
-        if ($clientAsset->file_path) {
-            Storage::disk('public')->delete($clientAsset->file_path);
-        }
 
         $clientAsset->delete();
 

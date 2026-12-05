@@ -91,7 +91,6 @@ class GoogleDriveService
                     ['drive_file_id' => $file['id']],
                     [
                         'client_drive_source_id' => $source->id,
-                        'file_path' => null,
                         'file_type' => str_starts_with($mimeType, 'video/') ? 'video' : 'photo',
                         'source' => 'gdrive',
                         'mime_type' => $mimeType,

@@ -15,7 +15,6 @@ class Client extends Model
 
     protected $fillable = [
         'client_name',
-        'cover_image',
         'cover_drive_file_id',
         'month_date',
         'client_type',
@@ -62,21 +61,10 @@ class Client extends Model
 
     public function getCoverUrlAttribute(): ?string
     {
-        if ($this->cover_image) {
-            $variant = ImageVariant::path($this->cover_image, ImageVariant::COVER_WIDTH);
-
-            $url = ImageVariant::publicUrl($variant)
-                ?? ImageVariant::publicUrl($this->cover_image);
-
-            if ($url) {
-                return $url;
-            }
+        if (! $this->cover_drive_file_id) {
+            return null;
         }
 
-        if ($this->cover_drive_file_id) {
-            return ImageVariant::driveUrl($this->cover_drive_file_id, ImageVariant::COVER_WIDTH);
-        }
-
-        return null;
+        return ImageVariant::driveUrl($this->cover_drive_file_id, ImageVariant::COVER_WIDTH);
     }
 }

@@ -15,7 +15,6 @@ class ClientAsset extends Model
 
     protected $fillable = [
         'client_id',
-        'file_path',
         'source',
         'drive_file_id',
         'client_drive_source_id',
@@ -32,35 +31,33 @@ class ClientAsset extends Model
 
     public function getUrlAttribute(): string
     {
-        if ($this->drive_file_id) {
-            return $this->file_type === 'video'
-                ? $this->embed_url
-                : ($this->cachedDriveImage(ImageVariant::FEATURE_WIDTH)
-                    ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::FEATURE_WIDTH));
+        if (! $this->drive_file_id) {
+            return '';
         }
 
-        return $this->localVariantUrl(ImageVariant::FEATURE_WIDTH)
-            ?? asset('storage/'.$this->file_path);
+        if ($this->file_type === 'video') {
+            return $this->embed_url;
+        }
+
+        return $this->cachedDriveImage(ImageVariant::FEATURE_WIDTH)
+            ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::FEATURE_WIDTH);
     }
 
     public function getEmbedUrlAttribute(): string
     {
-        if ($this->drive_file_id) {
-            return 'https://drive.google.com/file/d/'.$this->drive_file_id.'/preview';
-        }
-
-        return asset('storage/'.$this->file_path);
+        return $this->drive_file_id
+            ? 'https://drive.google.com/file/d/'.$this->drive_file_id.'/preview'
+            : '';
     }
 
     public function getThumbnailUrlAttribute(): string
     {
-        if ($this->drive_file_id) {
-            return $this->cachedDriveImage(ImageVariant::THUMBNAIL_WIDTH)
-                ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::THUMBNAIL_WIDTH);
+        if (! $this->drive_file_id) {
+            return '';
         }
 
-        return $this->localVariantUrl(ImageVariant::THUMBNAIL_WIDTH)
-            ?? asset('storage/'.$this->file_path);
+        return $this->cachedDriveImage(ImageVariant::THUMBNAIL_WIDTH)
+            ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::THUMBNAIL_WIDTH);
     }
 
     public function cachedDriveImage(int $width): ?string
@@ -72,14 +69,5 @@ class ClientAsset extends Model
         $path = 'drive/'.$this->drive_file_id.'-w'.$width.'.jpg';
 
         return ImageVariant::publicUrl($path);
-    }
-
-    private function localVariantUrl(int $width): ?string
-    {
-        if ($this->drive_file_id || ! $this->file_path) {
-            return null;
-        }
-
-        return ImageVariant::publicUrl(ImageVariant::path($this->file_path, $width));
     }
 }

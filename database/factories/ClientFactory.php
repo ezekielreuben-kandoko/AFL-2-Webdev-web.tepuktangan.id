@@ -19,7 +19,6 @@ class ClientFactory extends Factory
     {
         return [
             'client_name' => fake()->name(),
-            'cover_image' => null,
             'month_date' => fake()->date('d/m/y'),
             'client_type' => fake()->randomElement(['gallery', 'photobooth', 'lumenara', 'livestream']),
         ];
