@@ -140,119 +140,25 @@ function initHero() {
     });
 }
 
-function initLazyImages() {
+function initPhotoLayout() {
     document.querySelectorAll('.client-detail__photos').forEach((gallery) => {
-        const images = [...gallery.querySelectorAll('.client-detail__photo[data-src]')];
-
-        if (images.length === 0 || !('IntersectionObserver' in window)) {
-            return;
-        }
-
-        const placeholder = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
-        const loadedClass = 'is-loaded';
-
-        gallery.classList.add('is-lazy');
-
-        const loadImage = (image) => {
-            if (image.dataset.lazyLoaded === 'true') {
-                return;
-            }
-
-            image.dataset.lazyLoaded = 'true';
-
-            const source = image.dataset.src;
-
-            if (!source) {
-                image.classList.add(loadedClass);
-
-                return;
-            }
-
-            const reveal = () => image.classList.add(loadedClass);
-
-            image.addEventListener('load', reveal, { once: true });
-            image.addEventListener('error', reveal, { once: true });
-            image.src = source;
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) {
+        gallery.querySelectorAll('.client-detail__photo').forEach((image) => {
+            const apply = () => {
+                if (!image.naturalWidth || !image.naturalHeight) {
                     return;
                 }
 
-                loadImage(entry.target);
-                observer.unobserve(entry.target);
-            });
-        }, {
-            rootMargin: '400px 0px',
-            threshold: 0.01,
-        });
+                const ratio = image.naturalWidth / image.naturalHeight;
 
-        images.forEach((image) => {
+                image.classList.toggle('is-wide', ratio >= 1.2);
+            };
+
             if (image.complete && image.naturalWidth > 0) {
-                image.classList.add(loadedClass);
-
-                return;
+                apply();
+            } else {
+                image.addEventListener('load', apply, { once: true });
             }
-
-            image.src = placeholder;
-            observer.observe(image);
         });
-    });
-}
-
-function initPhotoLightbox() {
-    const dialog = document.getElementById('photo-lightbox');
-
-    if (!dialog) {
-        return;
-    }
-
-    const image = dialog.querySelector('.photo-lightbox__image');
-    const download = dialog.querySelector('.photo-lightbox__download');
-    const close = dialog.querySelector('.photo-lightbox__close');
-    const buttons = document.querySelectorAll('.client-detail__photo-button');
-
-    if (!image || !download || !close || buttons.length === 0) {
-        return;
-    }
-
-    const closeDialog = () => dialog.close();
-
-    buttons.forEach((button) => {
-        button.addEventListener('click', () => {
-            const preview = button.dataset.previewSrc;
-            const downloadUrl = button.dataset.downloadUrl;
-
-            if (!preview || !downloadUrl) {
-                return;
-            }
-
-            const thumbnail = button.querySelector('img');
-
-            image.src = preview;
-            image.alt = thumbnail ? thumbnail.alt : '';
-            download.href = downloadUrl;
-            document.body.classList.add('has-photo-lightbox');
-            dialog.showModal();
-            close.focus();
-        });
-    });
-
-    close.addEventListener('click', closeDialog);
-
-    dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) {
-            closeDialog();
-        }
-    });
-
-    dialog.addEventListener('close', () => {
-        image.removeAttribute('src');
-        image.alt = '';
-        download.removeAttribute('href');
-        document.body.classList.remove('has-photo-lightbox');
     });
 }
 
@@ -337,6 +243,5 @@ function initInquiryForm() {
 
 initNavigation();
 initHero();
-initLazyImages();
-initPhotoLightbox();
+initPhotoLayout();
 initInquiryForm();

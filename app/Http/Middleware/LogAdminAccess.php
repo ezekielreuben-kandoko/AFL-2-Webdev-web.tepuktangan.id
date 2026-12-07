@@ -4,21 +4,21 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class LogAdminAccess
 {
     /**
-     * Handle an incoming request.
+     * Catat setiap akses admin ke log.
      *
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Contoh middleware sederhana: catat akses admin ke log
-        if (auth()->check()) {
-            \Illuminate\Support\Facades\Log::info('Admin akses route: '.$request->path(), [
-                'user' => auth()->user()->email,
+        if ($user = $request->user()) {
+            Log::info('Admin akses route: '.$request->path(), [
+                'user' => $user->email,
                 'ip' => $request->ip(),
             ]);
         }

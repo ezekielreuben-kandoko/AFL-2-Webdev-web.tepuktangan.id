@@ -1,4 +1,4 @@
-﻿@extends('layouts.app-admin')
+@extends('layouts.app-admin')
 
 @section('title', 'Aset ' . $client->client_name . ' | Admin Tepuk Tangan')
 
@@ -64,6 +64,7 @@
             <div class="gallery-card-grid-admin">
                 @forelse ($client->assets->sortBy('sort_order') as $asset)
                     @php($isVideo = $asset->file_type === 'video')
+                    @continue (! $isVideo && ! $asset->drive_file_id)
                     <div style="position:relative;overflow:hidden;border-radius:8px;background:#2b2a26;aspect-ratio:1;">
                         <img
                             src="{{ $isVideo ? $asset->thumbnail_url : $asset->url }}"

@@ -5,31 +5,34 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\ClientAsset;
 use App\Services\GoogleDriveService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class AdminClientAssetController extends Controller
 {
-    public function sync(Client $client, GoogleDriveService $drive)
+    public function index(Client $client): View
     {
-        try {
-            $count = $drive->syncToClient($client);
+        return view('admin.clients.assets', compact('client'));
+    }
 
-            return redirect()->route('admin.clients.assets', $client)
-                ->with('success', $count.' aset disinkronkan dari Google Drive.');
+    public function sync(Client $client, GoogleDriveService $drive): RedirectResponse
+    {
+        $redirect = redirect()->route('admin.clients.assets', $client);
+
+        try {
+            return $redirect->with('success', $drive->syncToClient($client).' aset disinkronkan dari Google Drive.');
         } catch (\Throwable $e) {
             report($e);
 
-            return redirect()->route('admin.clients.assets', $client)
-                ->with('error', 'Gagal sync Google Drive: '.$e->getMessage());
+            return $redirect->with('error', 'Gagal sync Google Drive: '.$e->getMessage());
         }
     }
 
-    public function destroy(ClientAsset $clientAsset)
+    public function destroy(ClientAsset $clientAsset): RedirectResponse
     {
-        $clientId = $clientAsset->client_id;
-
         $clientAsset->delete();
 
-        return redirect()->route('admin.clients.assets', $clientId)
+        return redirect()->route('admin.clients.assets', $clientAsset->client_id)
             ->with('success', 'Aset dihapus dari website. File di Google Drive tidak dihapus.');
     }
 }

@@ -22,7 +22,6 @@ return new class extends Migration
             $table->date('shoot_date')->nullable();
             $table->string('location')->nullable();
             $table->text('vision');
-            $table->string('status')->default('new')->index();
             $table->timestamps();
         });
     }

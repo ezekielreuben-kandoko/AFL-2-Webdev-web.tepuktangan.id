@@ -48,10 +48,6 @@
                     <button type="submit" class="nav__link nav__logout">Keluar</button>
                 </form>
             @endauth
-
-            @guest
-                <a href="{{ route('login') }}" class="nav__link">Login</a>
-            @endguest
         </div>
     </div>
 </nav>

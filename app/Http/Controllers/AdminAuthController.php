@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AdminAuthController extends Controller
 {
-    public function create()
+    public function create(): View|RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->route('admin.dashboard');
@@ -20,7 +20,7 @@ class AdminAuthController extends Controller
         return view('auth.login');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -28,23 +28,18 @@ class AdminAuthController extends Controller
         ]);
 
         // Login admin khusus: email admin@tepuktangan.com dan password tepuktangan
-        if ($request->email === 'admin@tepuktangan.com' && $request->password === 'tepuktangan') {
-            $user = User::firstOrCreate(
+        if ($credentials['email'] === 'admin@tepuktangan.com' && $credentials['password'] === 'tepuktangan') {
+            Auth::login(User::firstOrCreate(
                 ['email' => 'admin@tepuktangan.com'],
-                [
-                    'name' => 'Administrator',
-                    'password' => Hash::make('tepuktangan'),
-                ]
-            );
-
-            Auth::login($user);
+                ['name' => 'Administrator', 'password' => 'tepuktangan'],
+            ));
             $request->session()->regenerate();
 
             return redirect()->route('admin.dashboard');
         }
 
         // Login user biasa
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => ['Email atau password salah.'],
             ]);
@@ -55,43 +50,7 @@ class AdminAuthController extends Controller
         return redirect()->route('home');
     }
 
-    public function registerCreate()
-    {
-        if (Auth::check()) {
-            return redirect()->route('home');
-        }
-
-        return view('auth.register');
-    }
-
-    public function registerStore(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users',
-                Rule::notIn(['admin@tepuktangan.com']),
-            ],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
-
-        Auth::login($user);
-
-        $request->session()->regenerate();
-
-        return redirect()->route('home');
-    }
-
-    public function destroy(Request $request)
+    public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
 

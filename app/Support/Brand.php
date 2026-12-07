@@ -2,57 +2,46 @@
 
 namespace App\Support;
 
+/**
+ * Brand aktif (logo + nomor WhatsApp) ditentukan dari nama route yang sedang dibuka.
+ */
 class Brand
 {
-    public const TEPUK_TANGAN = 'tepuktangan';
-
-    public const LIFETIME = 'lifetime';
-
-    public const LIVEPLUS = 'liveplus';
-
-    public const LUMENARA = 'lumenara';
-
-    private const WHATSAPP = [
-        self::TEPUK_TANGAN => '628115808000',
-        self::LIFETIME => '6282226677018',
-        self::LIVEPLUS => '628132948854',
-        self::LUMENARA => '628115808000',
+    /**
+     * @var array<string, array{logo: string, alt: string, whatsapp: string}>
+     */
+    private const BRANDS = [
+        'tepuktangan' => ['logo' => 'tepuktangan_white.png', 'alt' => 'Tepuk Tangan', 'whatsapp' => '628115808000'],
+        'photobooth' => ['logo' => 'logo_photobooth.png', 'alt' => 'Lifetime', 'whatsapp' => '6282226677018'],
+        'livestreaming' => ['logo' => 'logo_livestream.png', 'alt' => 'Liveplus', 'whatsapp' => '628132948854'],
+        'lumenara' => ['logo' => 'lumenaara_white.png', 'alt' => 'Lumenara', 'whatsapp' => '628115808000'],
     ];
 
-    private const LOGOS = [
-        self::TEPUK_TANGAN => ['logo' => 'tepuktangan_white.png', 'alt' => 'Tepuk Tangan'],
-        self::LIFETIME => ['logo' => 'logo_photobooth.png', 'alt' => 'Lifetime'],
-        self::LIVEPLUS => ['logo' => 'logo_livestream.png', 'alt' => 'Liveplus'],
-        self::LUMENARA => ['logo' => 'lumenaara_white.png', 'alt' => 'Lumenara'],
-    ];
-
-    public static function current(): string
+    /**
+     * @return array{logo: string, alt: string, whatsapp: string}
+     */
+    private static function current(): array
     {
-        $route = request()->route()?->getName() ?? '';
+        $category = explode('.', request()->route()?->getName() ?? '')[0];
 
-        return match (true) {
-            str_starts_with($route, 'photobooth') => self::LIFETIME,
-            str_starts_with($route, 'livestreaming') => self::LIVEPLUS,
-            str_starts_with($route, 'lumenara') => self::LUMENARA,
-            default => self::TEPUK_TANGAN,
-        };
+        return self::BRANDS[$category] ?? self::BRANDS['tepuktangan'];
     }
 
-    public static function whatsappNumber(?string $brand = null): string
+    public static function whatsappNumber(): string
     {
-        return self::WHATSAPP[$brand ?? self::current()] ?? self::WHATSAPP[self::TEPUK_TANGAN];
+        return self::current()['whatsapp'];
     }
 
-    public static function whatsappUrl(?string $brand = null): string
+    public static function whatsappUrl(): string
     {
-        return 'https://wa.me/'.self::whatsappNumber($brand);
+        return 'https://wa.me/'.self::whatsappNumber();
     }
 
     /**
-     * @return array{logo: string, alt: string}
+     * @return array{logo: string, alt: string, whatsapp: string}
      */
-    public static function logo(?string $brand = null): array
+    public static function logo(): array
     {
-        return self::LOGOS[$brand ?? self::current()] ?? self::LOGOS[self::TEPUK_TANGAN];
+        return self::current();
     }
 }

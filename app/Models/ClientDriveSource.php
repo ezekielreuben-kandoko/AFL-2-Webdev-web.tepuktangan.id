@@ -12,17 +12,8 @@ class ClientDriveSource extends Model
         'url',
         'drive_id',
         'link_type',
-        'label',
         'sort_order',
-        'last_synced_at',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'last_synced_at' => 'datetime',
-        ];
-    }
 
     public function client(): BelongsTo
     {

@@ -21,7 +21,7 @@
             @forelse ($clients as $client)
                 <a
                     class="gallery-card"
-                    href="{{ route($detailRoute ?? 'gallery.detail', $client) }}"
+                    href="{{ route($detailRoute, $client) }}"
                     aria-label="View full album for {{ $client->client_name }}"
                 >
                     <span class="gallery-card__cover">
@@ -45,7 +45,7 @@
                     <span class="gallery-card__rule" aria-hidden="true"></span>
                 </a>
             @empty
-                <p class="client-list__empty">{{ $emptyMessage ?? 'No client stories yet.' }}</p>
+                <p class="client-list__empty">{{ $emptyMessage }}</p>
             @endforelse
         </div>
     </section>

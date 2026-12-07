@@ -16,7 +16,7 @@ class SyncDriveAssets extends Command
     {
         $clients = $this->argument('client')
             ? Client::query()->whereKey($this->argument('client'))->get()
-            : Client::query()->whereNotNull('drive_folder_id')->get();
+            : Client::query()->has('driveSources')->get();
 
         if ($clients->isEmpty()) {
             $this->warn('Tidak ada klien dengan link Google Drive.');

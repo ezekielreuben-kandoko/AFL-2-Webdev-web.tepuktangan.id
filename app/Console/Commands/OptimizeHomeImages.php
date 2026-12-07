@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Support\ImageVariant;
 use Illuminate\Console\Command;
 
 class OptimizeHomeImages extends Command
@@ -47,9 +46,9 @@ class OptimizeHomeImages extends Command
         $generated = 0;
 
         foreach ($files as $file) {
-            $image = ImageVariant::createImage($file, ['jpg', 'jpeg', 'png']);
+            $image = @imagecreatefromstring((string) file_get_contents($file));
 
-            if ($image === null) {
+            if (! $image instanceof \GdImage) {
                 $this->warn('Lewati '.basename($file).' (format tidak didukung).');
 
                 continue;

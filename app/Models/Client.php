@@ -15,13 +15,10 @@ class Client extends Model
 
     protected $fillable = [
         'client_name',
+        'client_type',
+        'month_date',
         'cover_image',
         'cover_drive_file_id',
-        'month_date',
-        'client_type',
-        'drive_folder_id',
-        'drive_folder_url',
-        'drive_link_type',
         'drive_synced_at',
     ];
 
@@ -46,37 +43,49 @@ class Client extends Model
 
     public function videos(): HasMany
     {
-        return $this->hasMany(ClientAsset::class)
-            ->where('file_type', 'video')
-            ->orderBy('sort_order')
-            ->orderBy('id');
+        return $this->assetsOfType('video');
     }
 
     public function photos(): HasMany
     {
-        return $this->hasMany(ClientAsset::class)
-            ->where('file_type', 'photo')
+        return $this->assetsOfType('photo');
+    }
+
+    private function assetsOfType(string $fileType): HasMany
+    {
+        return $this->assets()
+            ->where('file_type', $fileType)
             ->orderBy('sort_order')
             ->orderBy('id');
     }
 
+    /**
+     * Cover yang diupload manual didahulukan, lalu cover dari Google Drive.
+     */
     public function getCoverUrlAttribute(): ?string
     {
-        if ($this->cover_image) {
-            $variant = ImageVariant::path($this->cover_image, ImageVariant::COVER_WIDTH);
+        $uploadedCoverUrl = $this->cover_image ? ImageVariant::publicUrl($this->cover_image) : null;
 
-            $url = ImageVariant::publicUrl($variant)
-                ?? ImageVariant::publicUrl($this->cover_image);
+        return $uploadedCoverUrl ?? ($this->cover_drive_file_id
+            ? ImageVariant::driveUrl($this->cover_drive_file_id, ImageVariant::COVER_WIDTH)
+            : null);
+    }
 
-            if ($url) {
-                return $url;
-            }
+    /**
+     * Samakan link Google Drive klien dengan daftar ini. Link yang tidak ada lagi dihapus beserta asetnya.
+     *
+     * @param  list<array{url: string, id: string, type: string}>  $links
+     */
+    public function replaceDriveSources(array $links): void
+    {
+        foreach ($links as $sortOrder => $link) {
+            $this->driveSources()->updateOrCreate(
+                ['drive_id' => $link['id']],
+                ['url' => $link['url'], 'link_type' => $link['type'], 'sort_order' => $sortOrder]
+            );
         }
 
-        if ($this->cover_drive_file_id) {
-            return ImageVariant::driveUrl($this->cover_drive_file_id, ImageVariant::COVER_WIDTH);
-        }
-
-        return null;
+        // Aset dari link yang dihapus ikut terhapus lewat foreign key cascade.
+        $this->driveSources()->whereNotIn('drive_id', array_column($links, 'id'))->delete();
     }
 }

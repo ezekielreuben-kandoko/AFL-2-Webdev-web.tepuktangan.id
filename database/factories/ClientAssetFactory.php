@@ -20,9 +20,7 @@ class ClientAssetFactory extends Factory
     {
         return [
             'client_id' => Client::factory(),
-            'source' => 'gdrive',
             'drive_file_id' => fake()->sha1(),
-            'mime_type' => 'image/jpeg',
             'file_type' => 'photo',
             'alt' => null,
             'sort_order' => fake()->numberBetween(0, 10),

@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('clients', function (Blueprint $table) {
             $table->id();
             $table->string('client_name');
-            $table->string('cover_image')->nullable();
-            $table->string('month_date')->nullable();
             $table->string('client_type')->index();
+            $table->string('month_date')->nullable();
+            $table->string('cover_image')->nullable();
+            $table->string('cover_drive_file_id')->nullable();
+            $table->timestamp('drive_synced_at')->nullable();
             $table->timestamps();
         });
     }

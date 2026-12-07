@@ -16,6 +16,5 @@ class Inquiry extends Model
         'shoot_date',
         'location',
         'vision',
-        'status',
     ];
 }

@@ -15,10 +15,8 @@ class ClientAsset extends Model
 
     protected $fillable = [
         'client_id',
-        'source',
-        'drive_file_id',
         'client_drive_source_id',
-        'mime_type',
+        'drive_file_id',
         'file_type',
         'alt',
         'sort_order',
@@ -29,18 +27,14 @@ class ClientAsset extends Model
         return $this->belongsTo(Client::class);
     }
 
+    /**
+     * Foto: gambar ukuran besar. Video: link player Google Drive.
+     */
     public function getUrlAttribute(): string
     {
-        if (! $this->drive_file_id) {
-            return '';
-        }
-
-        if ($this->file_type === 'video') {
-            return $this->embed_url;
-        }
-
-        return $this->cachedDriveImage(ImageVariant::FEATURE_WIDTH)
-            ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::FEATURE_WIDTH);
+        return $this->file_type === 'video'
+            ? $this->embed_url
+            : $this->driveImageUrl(ImageVariant::FEATURE_WIDTH);
     }
 
     public function getEmbedUrlAttribute(): string
@@ -52,47 +46,11 @@ class ClientAsset extends Model
 
     public function getThumbnailUrlAttribute(): string
     {
-        if (! $this->drive_file_id) {
-            return '';
-        }
-
-        return $this->cachedDriveImage(ImageVariant::THUMBNAIL_WIDTH)
-            ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::THUMBNAIL_WIDTH);
+        return $this->driveImageUrl(ImageVariant::THUMBNAIL_WIDTH);
     }
 
-    public function getCollageUrlAttribute(): string
+    private function driveImageUrl(int $width): string
     {
-        if (! $this->drive_file_id || $this->file_type === 'video') {
-            return $this->url;
-        }
-
-        return $this->cachedDriveImage(ImageVariant::COLLAGE_WIDTH)
-            ?? ImageVariant::googleDriveUrl($this->drive_file_id, ImageVariant::COLLAGE_WIDTH);
-    }
-
-    public function getPreviewUrlAttribute(): string
-    {
-        if (! $this->drive_file_id || $this->file_type === 'video') {
-            return $this->url;
-        }
-
-        return ImageVariant::googleDrivePreviewUrl($this->drive_file_id);
-    }
-
-    public function getDownloadUrlAttribute(): string
-    {
-        return $this->drive_file_id
-            ? ImageVariant::googleDriveDownloadUrl($this->drive_file_id)
-            : '';
-    }
-
-    public function cachedDriveImage(int $width): ?string
-    {
-        if (! $this->drive_file_id) {
-            return null;
-        }
-
-        return ImageVariant::publicUrl(ImageVariant::driveCachePath($this->drive_file_id, $width))
-            ?? ImageVariant::publicUrl(ImageVariant::legacyDriveCachePath($this->drive_file_id, $width));
+        return $this->drive_file_id ? ImageVariant::driveUrl($this->drive_file_id, $width) : '';
     }
 }

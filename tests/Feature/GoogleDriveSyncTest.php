@@ -56,14 +56,12 @@ class GoogleDriveSyncTest extends TestCase
             'client_id' => $client->id,
             'drive_file_id' => 'photo-a',
             'file_type' => 'photo',
-            'source' => 'gdrive',
         ]);
 
         $this->assertDatabaseHas('client_assets', [
             'client_id' => $client->id,
             'drive_file_id' => 'video-b',
             'file_type' => 'video',
-            'source' => 'gdrive',
         ]);
 
         $this->assertDatabaseMissing('client_assets', ['drive_file_id' => 'doc-a']);
@@ -152,24 +150,20 @@ class GoogleDriveSyncTest extends TestCase
         $client = Client::factory()->create(['client_type' => 'gallery']);
 
         $client->assets()->create([
-            'source' => 'gdrive',
             'drive_file_id' => 'photo-x',
-            'mime_type' => 'image/jpeg',
             'file_type' => 'photo',
             'sort_order' => 0,
         ]);
 
         $client->assets()->create([
-            'source' => 'gdrive',
             'drive_file_id' => 'video-y',
-            'mime_type' => 'video/mp4',
             'file_type' => 'video',
             'sort_order' => 1,
         ]);
 
         $this->get(route('gallery.detail', $client))
             ->assertOk()
-            ->assertSee('https://lh3.googleusercontent.com/d/photo-x=w800', false)
+            ->assertSee('https://lh3.googleusercontent.com/d/photo-x=w1200', false)
             ->assertSee('https://drive.google.com/file/d/video-y/preview', false);
     }
 
@@ -197,7 +191,7 @@ class GoogleDriveSyncTest extends TestCase
 
         $this->assertSame(2, $client->driveSources()->count());
         $this->assertSame('photo-a', $client->cover_drive_file_id);
-        $this->assertSame(1, $client->assets()->where('source', 'gdrive')->count());
+        $this->assertSame(1, $client->assets()->count());
     }
 
     public function test_invalid_drive_link_does_not_create_a_client(): void

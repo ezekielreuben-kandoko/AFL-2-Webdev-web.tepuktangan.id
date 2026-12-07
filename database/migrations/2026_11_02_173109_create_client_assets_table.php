@@ -7,18 +7,21 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Foto/video klien hasil sync dari link Google Drive.
      */
     public function up(): void
     {
         Schema::create('client_assets', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('client_id')->constrained('clients')->cascadeOnDelete();
-            $table->string('file_path');
+            $table->foreignId('client_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('client_drive_source_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->string('drive_file_id');
             $table->string('file_type')->index();
             $table->string('alt')->nullable();
             $table->integer('sort_order')->nullable();
             $table->timestamps();
+
+            $table->unique(['client_id', 'drive_file_id']);
         });
     }
 
