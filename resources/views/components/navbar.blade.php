@@ -37,7 +37,6 @@
             >{{ $link['label'] }}</a>
         @endforeach
 
-        {{-- Elemen kosong ini menjaga jarak kanan menu tetap sama (ikut dihitung "gap" flexbox). --}}
         <div class="nav__auth"></div>
     </div>
 </nav>

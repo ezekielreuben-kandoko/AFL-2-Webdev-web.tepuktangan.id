@@ -19,9 +19,6 @@ class AdminAuthController extends Controller
         return view('auth.login');
     }
 
-    /**
-     * Login admin. Akun admin dibuat oleh DatabaseSeeder.
-     */
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -42,7 +39,7 @@ class AdminAuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

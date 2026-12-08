@@ -2,15 +2,14 @@
 
 namespace App\Models;
 
-use App\Support\ImageVariant;
-use Database\Factories\ClientFactory;
+use App\Services\GoogleDriveService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Client extends Model
 {
-    /** @use HasFactory<ClientFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -43,49 +42,42 @@ class Client extends Model
 
     public function videos(): HasMany
     {
-        return $this->assetsOfType('video');
+        return $this->assets()->where('file_type', 'video')->orderBy('sort_order')->orderBy('id');
     }
 
     public function photos(): HasMany
     {
-        return $this->assetsOfType('photo');
+        return $this->assets()->where('file_type', 'photo')->orderBy('sort_order')->orderBy('id');
     }
 
-    private function assetsOfType(string $fileType): HasMany
-    {
-        return $this->assets()
-            ->where('file_type', $fileType)
-            ->orderBy('sort_order')
-            ->orderBy('id');
-    }
-
-    /**
-     * Cover yang diupload manual didahulukan, lalu cover dari Google Drive.
-     */
     public function getCoverUrlAttribute(): ?string
     {
-        $uploadedCoverUrl = $this->cover_image ? ImageVariant::publicUrl($this->cover_image) : null;
+        if ($this->cover_image && Storage::disk('public')->exists($this->cover_image)) {
+            return asset('storage/'.$this->cover_image);
+        }
 
-        return $uploadedCoverUrl ?? ($this->cover_drive_file_id
-            ? ImageVariant::driveUrl($this->cover_drive_file_id, ImageVariant::COVER_WIDTH)
-            : null);
+        if ($this->cover_drive_file_id) {
+            return 'https://lh3.googleusercontent.com/d/'.$this->cover_drive_file_id.'=w800-rw';
+        }
+
+        return null;
     }
 
-    /**
-     * Samakan link Google Drive klien dengan daftar ini. Link yang tidak ada lagi dihapus beserta asetnya.
-     *
-     * @param  list<array{url: string, id: string, type: string}>  $links
-     */
-    public function replaceDriveSources(array $links): void
+    public function replaceDriveSources(array $urls): void
     {
-        foreach ($links as $sortOrder => $link) {
+        $drive = app(GoogleDriveService::class);
+        $driveIds = [];
+
+        foreach ($urls as $sortOrder => $url) {
+            $link = $drive->parseLink($url);
+            $driveIds[] = $link['id'];
+
             $this->driveSources()->updateOrCreate(
                 ['drive_id' => $link['id']],
-                ['url' => $link['url'], 'link_type' => $link['type'], 'sort_order' => $sortOrder]
+                ['url' => $url, 'link_type' => $link['type'], 'sort_order' => $sortOrder]
             );
         }
 
-        // Aset dari link yang dihapus ikut terhapus lewat foreign key cascade.
-        $this->driveSources()->whereNotIn('drive_id', array_column($links, 'id'))->delete();
+        $this->driveSources()->whereNotIn('drive_id', $driveIds)->delete();
     }
 }

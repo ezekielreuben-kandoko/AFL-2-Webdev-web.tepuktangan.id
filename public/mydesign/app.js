@@ -220,7 +220,6 @@ function initInquiryForm() {
 
             const url = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
 
-            // Simpan inquiry ke database; kalau gagal, WhatsApp tetap dibuka.
             await fetch(form.action, {
                 method: 'POST',
                 body: new FormData(form),

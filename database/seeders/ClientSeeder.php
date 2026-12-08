@@ -3,20 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\Client;
-use App\Services\GoogleDriveService;
 use Illuminate\Database\Seeder;
 
 class ClientSeeder extends Seeder
 {
-    /**
-     * Daftar klien beserta link Google Drive-nya.
-     *
-     * Klien yang tidak ada di daftar ini akan dihapus (beserta aset dan link Drive-nya).
-     *
-     * @var list<array{name: string, type: string, links: list<string>}>
-     */
     private const CLIENTS = [
-        // Gallery
         [
             'name' => 'Erica & Alvin',
             'type' => 'gallery',
@@ -42,7 +33,6 @@ class ClientSeeder extends Seeder
             ],
         ],
 
-        // Livestream
         [
             'name' => 'BTS Elementary School',
             'type' => 'livestream',
@@ -72,7 +62,6 @@ class ClientSeeder extends Seeder
             ],
         ],
 
-        // Photobooth
         [
             'name' => 'Jeremy & Anggraini',
             'type' => 'photobooth',
@@ -110,15 +99,9 @@ class ClientSeeder extends Seeder
         ],
     ];
 
-    /**
-     * Buat/perbarui klien dan link Google Drive-nya, lalu hapus klien lama yang tidak ada di daftar.
-     */
-    public function run(GoogleDriveService $drive): void
+    public function run(): void
     {
-        Client::query()
-            ->whereNotIn('client_name', array_column(self::CLIENTS, 'name'))
-            ->get()
-            ->each(fn (Client $client) => $client->delete());
+        Client::query()->whereNotIn('client_name', array_column(self::CLIENTS, 'name'))->delete();
 
         foreach (self::CLIENTS as $data) {
             $client = Client::query()->updateOrCreate(
@@ -126,10 +109,7 @@ class ClientSeeder extends Seeder
                 ['client_type' => $data['type']]
             );
 
-            $client->replaceDriveSources(array_map(
-                fn (string $url) => ['url' => $url] + $drive->parseLink($url),
-                $data['links']
-            ));
+            $client->replaceDriveSources($data['links']);
         }
     }
 }

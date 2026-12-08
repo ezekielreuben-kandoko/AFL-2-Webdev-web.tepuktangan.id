@@ -1,5 +1,3 @@
-{{-- Tampilan bersama untuk halaman Gallery, Photobooth, Livestreaming, dan Lumenara.
-     Teks tiap halaman (judul, subjudul, deskripsi) diisi dari file main/{kategori}.blade.php. --}}
 @extends('layouts.app')
 
 @section('content')

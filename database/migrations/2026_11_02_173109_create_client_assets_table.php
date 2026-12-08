@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Foto/video klien hasil sync dari link Google Drive.
-     */
     public function up(): void
     {
         Schema::create('client_assets', function (Blueprint $table) {
@@ -25,9 +22,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('client_assets');

@@ -8,23 +8,27 @@ use App\Services\GoogleDriveService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class AdminClientController extends Controller
 {
     public function index(Request $request): View
     {
         $search = $request->input('search');
+        $query = Client::query();
 
-        $clients = Client::query()
-            ->when($search, fn ($query) => $query->where('client_name', 'like', "%{$search}%"))
-            ->latest()
-            ->paginate(4)
-            ->withQueryString();
+        if ($search) {
+            $query->where('client_name', 'like', '%'.$search.'%');
+        }
 
-        return view('admin.clients.index', compact('clients', 'search'));
+        $clients = $query->latest()->paginate(4)->withQueryString();
+
+        return view('admin.clients.index', [
+            'clients' => $clients,
+            'search' => $search,
+        ]);
     }
 
     public function create(): View
@@ -34,18 +38,18 @@ class AdminClientController extends Controller
 
     public function store(Request $request, GoogleDriveService $drive): RedirectResponse
     {
-        $validated = $request->validate($this->clientValidationRules());
-        $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
+        $request->validate($this->rules());
+        $links = $this->parseLinks($request->input('drive_links'), $drive);
 
-        $client = Client::create($this->clientAttributes($validated) + [
-            'cover_image' => $this->storeCover($validated['cover_image'] ?? null),
-        ]);
+        $client = new Client;
+        $this->fillClient($client, $request);
+        $client->save();
 
         $client->replaceDriveSources($links);
 
         $message = 'Klien berhasil ditambahkan.';
 
-        if ($links !== []) {
+        if (count($links) > 0) {
             $message = $this->syncAndDescribe($message, $client, $drive);
         }
 
@@ -54,34 +58,22 @@ class AdminClientController extends Controller
 
     public function edit(Client $client): View
     {
-        $client->load('driveSources');
-
-        return view('admin.clients.edit', compact('client'));
+        return view('admin.clients.edit', ['client' => $client]);
     }
 
     public function update(Request $request, Client $client, GoogleDriveService $drive): RedirectResponse
     {
-        $validated = $request->validate($this->clientValidationRules());
-        $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
-        $previousLinks = $this->driveLinksSignature($client);
+        $request->validate($this->rules());
+        $links = $this->parseLinks($request->input('drive_links'), $drive);
 
-        $attributes = $this->clientAttributes($validated);
-
-        // Cover baru menggantikan cover lama dan cover otomatis dari Drive.
-        if (($validated['cover_image'] ?? null) instanceof UploadedFile) {
-            $this->deleteCover($client);
-            $attributes['cover_image'] = $this->storeCover($validated['cover_image']);
-            $attributes['cover_drive_file_id'] = null;
-        }
-
-        $client->update($attributes);
+        $this->fillClient($client, $request);
+        $client->save();
 
         $client->replaceDriveSources($links);
 
-        $sourcesChanged = $previousLinks !== $this->driveLinksSignature($client);
         $message = 'Klien berhasil diperbarui.';
 
-        if ($links !== [] && ($sourcesChanged || ! $client->drive_synced_at)) {
+        if (count($links) > 0) {
             $message = $this->syncAndDescribe($message, $client, $drive);
         }
 
@@ -99,25 +91,24 @@ class AdminClientController extends Controller
 
     public function assets(Client $client): View
     {
-        return view('admin.clients.assets', compact('client'));
+        return view('admin.clients.assets', ['client' => $client]);
     }
 
     public function syncAssets(Client $client, GoogleDriveService $drive): RedirectResponse
     {
-        $redirect = redirect()->route('admin.clients.assets', $client);
-
         try {
-            return $redirect->with('success', $drive->syncToClient($client).' aset disinkronkan dari Google Drive.');
-        } catch (\Throwable $e) {
+            $count = $drive->syncToClient($client);
+
+            return redirect()->route('admin.clients.assets', $client)
+                ->with('success', $count.' aset disinkronkan dari Google Drive.');
+        } catch (Throwable $e) {
             report($e);
 
-            return $redirect->with('error', 'Gagal sync Google Drive: '.$e->getMessage());
+            return redirect()->route('admin.clients.assets', $client)
+                ->with('error', 'Gagal sync Google Drive: '.$e->getMessage());
         }
     }
 
-    /**
-     * Hapus aset dari website saja; file di Google Drive tidak ikut terhapus.
-     */
     public function destroyAsset(ClientAsset $clientAsset): RedirectResponse
     {
         $clientAsset->delete();
@@ -126,10 +117,7 @@ class AdminClientController extends Controller
             ->with('success', 'Aset dihapus dari website. File di Google Drive tidak dihapus.');
     }
 
-    /**
-     * @return array<string, list<string>>
-     */
-    private function clientValidationRules(): array
+    private function rules(): array
     {
         return [
             'client_name' => ['required', 'string', 'max:255'],
@@ -140,22 +128,17 @@ class AdminClientController extends Controller
         ];
     }
 
-    /**
-     * @param  array<string, mixed>  $validated
-     * @return array{client_name: string, client_type: string, month_date: string|null}
-     */
-    private function clientAttributes(array $validated): array
+    private function fillClient(Client $client, Request $request): void
     {
-        return [
-            'client_name' => $validated['client_name'],
-            'client_type' => $validated['client_type'],
-            'month_date' => $validated['month_date'] ?? null,
-        ];
-    }
+        $client->client_name = $request->input('client_name');
+        $client->client_type = $request->input('client_type');
+        $client->month_date = $request->input('month_date');
 
-    private function storeCover(?UploadedFile $file): ?string
-    {
-        return $file?->store('covers', 'public');
+        if ($request->hasFile('cover_image')) {
+            $this->deleteCover($client);
+            $client->cover_image = $request->file('cover_image')->store('covers', 'public');
+            $client->cover_drive_file_id = null;
+        }
     }
 
     private function deleteCover(Client $client): void
@@ -165,44 +148,36 @@ class AdminClientController extends Controller
         }
     }
 
-    /**
-     * Ubah isi textarea (satu link per baris) menjadi daftar link Drive yang valid.
-     *
-     * @return list<array{url: string, id: string, type: string}>
-     */
-    private function parseLinks(string $links, GoogleDriveService $drive): array
+    private function parseLinks(?string $text, GoogleDriveService $drive): array
     {
-        return collect(preg_split('/\r\n|\r|\n/', $links))
-            ->map(fn (string $line) => trim($line))
-            ->filter()
-            ->values()
-            ->map(function (string $line) use ($drive) {
-                $link = $drive->parseLink($line);
+        $urls = [];
 
-                if (! $link['id']) {
-                    throw ValidationException::withMessages([
-                        'drive_links' => 'Link Google Drive tidak valid: '.$line,
-                    ]);
-                }
+        foreach (explode("\n", (string) $text) as $line) {
+            $url = trim($line);
 
-                return ['url' => $line, 'id' => $link['id'], 'type' => $link['type']];
-            })
-            ->all();
+            if ($url === '') {
+                continue;
+            }
+
+            if ($drive->parseLink($url)['id'] === null) {
+                throw ValidationException::withMessages([
+                    'drive_links' => 'Link Google Drive tidak valid: '.$url,
+                ]);
+            }
+
+            $urls[] = $url;
+        }
+
+        return $urls;
     }
 
-    private function driveLinksSignature(Client $client): string
-    {
-        return $client->driveSources()->pluck('url')->implode("\n");
-    }
-
-    /**
-     * Sync aset dari Drive dan tambahkan hasilnya ke pesan sukses. Kalau gagal, tampilkan peringatan.
-     */
     private function syncAndDescribe(string $message, Client $client, GoogleDriveService $drive): string
     {
         try {
-            return $message.' '.$drive->syncToClient($client).' aset disinkronkan dari Google Drive.';
-        } catch (\Throwable $e) {
+            $count = $drive->syncToClient($client);
+
+            return $message.' '.$count.' aset disinkronkan dari Google Drive.';
+        } catch (Throwable $e) {
             report($e);
 
             session()->flash('warning', 'Sync Google Drive gagal: '.$e->getMessage());

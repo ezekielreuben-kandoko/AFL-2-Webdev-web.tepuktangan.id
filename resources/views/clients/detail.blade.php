@@ -17,7 +17,6 @@
 
         <div class="client-detail__media">
             @foreach ($client->videos as $asset)
-                @continue (! $asset->drive_file_id)
                 <div class="client-detail__video" style="width:100%;aspect-ratio:16/9;">
                     <iframe
                         src="{{ $asset->embed_url }}"
@@ -34,7 +33,6 @@
             @if ($client->photos->isNotEmpty())
                 <div class="client-detail__photos">
                     @foreach ($client->photos as $asset)
-                        @continue (! $asset->drive_file_id)
                         <img
                             class="client-detail__photo"
                             src="{{ $asset->url }}"
