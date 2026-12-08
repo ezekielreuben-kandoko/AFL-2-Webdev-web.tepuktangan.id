@@ -3,7 +3,7 @@
 @section('title', 'Aset ' . $client->client_name . ' | Admin Tepuk Tangan')
 
 @section('content')
-    <section class="" style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
+    <section style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
         <div class="home-intro-copy">
             <x-flash />
 

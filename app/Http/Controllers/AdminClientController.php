@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\ClientAsset;
 use App\Services\GoogleDriveService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -64,16 +65,16 @@ class AdminClientController extends Controller
         $links = $this->parseLinks($validated['drive_links'] ?? '', $drive);
         $previousLinks = $this->driveLinksSignature($client);
 
-        $client->update($this->clientAttributes($validated));
+        $attributes = $this->clientAttributes($validated);
 
+        // Cover baru menggantikan cover lama dan cover otomatis dari Drive.
         if (($validated['cover_image'] ?? null) instanceof UploadedFile) {
             $this->deleteCover($client);
-
-            $client->update([
-                'cover_image' => $this->storeCover($validated['cover_image']),
-                'cover_drive_file_id' => null,
-            ]);
+            $attributes['cover_image'] = $this->storeCover($validated['cover_image']);
+            $attributes['cover_drive_file_id'] = null;
         }
+
+        $client->update($attributes);
 
         $client->replaceDriveSources($links);
 
@@ -94,6 +95,35 @@ class AdminClientController extends Controller
         $client->delete();
 
         return redirect()->route('admin.clients.index')->with('success', 'Klien berhasil dihapus.');
+    }
+
+    public function assets(Client $client): View
+    {
+        return view('admin.clients.assets', compact('client'));
+    }
+
+    public function syncAssets(Client $client, GoogleDriveService $drive): RedirectResponse
+    {
+        $redirect = redirect()->route('admin.clients.assets', $client);
+
+        try {
+            return $redirect->with('success', $drive->syncToClient($client).' aset disinkronkan dari Google Drive.');
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $redirect->with('error', 'Gagal sync Google Drive: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Hapus aset dari website saja; file di Google Drive tidak ikut terhapus.
+     */
+    public function destroyAsset(ClientAsset $clientAsset): RedirectResponse
+    {
+        $clientAsset->delete();
+
+        return redirect()->route('admin.clients.assets', $clientAsset->client_id)
+            ->with('success', 'Aset dihapus dari website. File di Google Drive tidak dihapus.');
     }
 
     /**

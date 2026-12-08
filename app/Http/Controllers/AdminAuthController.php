@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +19,9 @@ class AdminAuthController extends Controller
         return view('auth.login');
     }
 
+    /**
+     * Login admin. Akun admin dibuat oleh DatabaseSeeder.
+     */
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -27,18 +29,6 @@ class AdminAuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // Login admin khusus: email admin@tepuktangan.com dan password tepuktangan
-        if ($credentials['email'] === 'admin@tepuktangan.com' && $credentials['password'] === 'tepuktangan') {
-            Auth::login(User::firstOrCreate(
-                ['email' => 'admin@tepuktangan.com'],
-                ['name' => 'Administrator', 'password' => 'tepuktangan'],
-            ));
-            $request->session()->regenerate();
-
-            return redirect()->route('admin.dashboard');
-        }
-
-        // Login user biasa
         if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => ['Email atau password salah.'],
@@ -47,7 +37,7 @@ class AdminAuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        return redirect()->route('admin.dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse

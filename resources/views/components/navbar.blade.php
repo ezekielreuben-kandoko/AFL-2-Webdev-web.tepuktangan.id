@@ -37,17 +37,7 @@
             >{{ $link['label'] }}</a>
         @endforeach
 
-        <!-- Auth links di sisi kanan navbar -->
-        <div class="nav__auth">
-            @auth
-                <a href="{{ route('admin.clients.index') }}" class="nav__link nav__avatar" title="Profil {{ auth()->user()->name }}">
-                    <span class="avatar">?</span>
-                </a>
-                <form method="POST" action="{{ route('logout') }}" style="display:inline;" onsubmit="return confirm('Yakin ingin keluar?')">
-                    @csrf
-                    <button type="submit" class="nav__link nav__logout">Keluar</button>
-                </form>
-            @endauth
-        </div>
+        {{-- Elemen kosong ini menjaga jarak kanan menu tetap sama (ikut dihitung "gap" flexbox). --}}
+        <div class="nav__auth"></div>
     </div>
 </nav>

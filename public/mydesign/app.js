@@ -7,19 +7,19 @@ function initNavigation() {
             return;
         }
 
-        toggle.addEventListener('click', () => {
-            const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+        const setOpen = (isOpen) => {
+            toggle.setAttribute('aria-expanded', String(isOpen));
+            toggle.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+            menu.classList.toggle('is-open', isOpen);
+        };
 
-            toggle.setAttribute('aria-expanded', String(!isExpanded));
-            toggle.setAttribute('aria-label', isExpanded ? 'Buka menu navigasi' : 'Tutup menu navigasi');
-            menu.classList.toggle('is-open', !isExpanded);
+        toggle.addEventListener('click', () => {
+            setOpen(toggle.getAttribute('aria-expanded') !== 'true');
         });
 
         menu.addEventListener('click', (event) => {
             if (event.target instanceof HTMLAnchorElement) {
-                toggle.setAttribute('aria-expanded', 'false');
-                toggle.setAttribute('aria-label', 'Buka menu navigasi');
-                menu.classList.remove('is-open');
+                setOpen(false);
             }
         });
     });
@@ -220,15 +220,12 @@ function initInquiryForm() {
 
             const url = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
 
-            try {
-                await fetch(form.action, {
-                    method: 'POST',
-                    body: new FormData(form),
-                    headers: { Accept: 'application/json' },
-                });
-            } catch (error) {
-
-            }
+            // Simpan inquiry ke database; kalau gagal, WhatsApp tetap dibuka.
+            await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json' },
+            }).catch(() => {});
 
             const opened = window.open(url, '_blank');
 

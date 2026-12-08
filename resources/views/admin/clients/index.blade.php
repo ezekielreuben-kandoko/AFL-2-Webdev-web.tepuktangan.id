@@ -3,13 +3,12 @@
 @section('title', 'Kelola Klien | Admin Tepuk Tangan')
 
 @section('content')
-    <section class="" style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
+    <section style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
         <div class="home-intro-copy" style="max-width:1000px;margin:0 auto;">
             <x-flash />
 
             <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 32px;">Kelola Klien</h1>
 
-            <!-- Form Pencarian -->
             <div style="margin-bottom:24px;display:flex;gap:12px;max-width:500px;">
                 <form method="GET" action="{{ route('admin.clients.index') }}" style="margin:0;flex:1;">
                     <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama klien..." style="width:100%;padding:12px;border:1px solid #d4cfc7;border-radius:6px;font-family:inherit;font-size:16px;">
@@ -51,7 +50,6 @@
                 @endforelse
             </div>
 
-            <!-- Pagination -->
             <x-pagination :paginator="$clients" />
         </div>
     </section>
