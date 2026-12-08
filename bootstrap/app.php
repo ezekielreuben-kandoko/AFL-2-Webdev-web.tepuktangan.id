@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\LogAdminAccess;
 use App\Http\Middleware\LogoutAdminOnPublic;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,7 +12,6 @@ return Application::configure(dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'log.admin.access' => LogAdminAccess::class,
             'logout.admin.public' => LogoutAdminOnPublic::class,
         ]);
     })

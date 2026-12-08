@@ -33,8 +33,8 @@ Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
 Route::post('/login', [AdminAuthController::class, 'store'])->name('login.store');
 Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
 
-// Admin routes (dilindungi auth + middleware custom)
-Route::middleware(['auth', 'log.admin.access'])->group(function () {
+// Admin routes (wajib login)
+Route::middleware('auth')->group(function () {
     Route::redirect('/admin', '/admin/clients')->name('admin.dashboard');
 
     Route::resource('admin/clients', AdminClientController::class)
