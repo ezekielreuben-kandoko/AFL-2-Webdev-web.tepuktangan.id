@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-@include('layouts.partials.head')
-<body>
-    <main>
-        @include('components.navbar_admin')
+<html lang="id">
+@include('layouts.head')
+<body class="admin-body">
+    @include('components.navbar_admin')
+
+    <main class="admin-main">
         @yield('content')
     </main>
 

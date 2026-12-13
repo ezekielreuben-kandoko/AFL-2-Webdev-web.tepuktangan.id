@@ -62,17 +62,11 @@
                 </header>
 
                 <div class="home-gallery-grid">
-                    @foreach ($galleryPhotos as $index => $file)
-                        <a class="home-gallery-card home-gallery-card--{{ $index + 1 }}" href="{{ route('gallery') }}">
-                            <x-home-image :file="$file" alt="Wedding photography by Tepuk Tangan" sizes="(max-width: 680px) 50vw, (max-width: 1100px) 45vw, 620px" muted />
-                            <span><i>Photography by Tepuk Tangan</i></span>
+                    @foreach ($galleryPhotos as $file)
+                        <a class="home-gallery-card" href="{{ route('gallery') }}">
+                            <x-home-image :file="$file" alt="Wedding photography by Tepuk Tangan" sizes="(max-width: 680px) 44vw, (max-width: 980px) 22vw, 180px" />
                         </a>
                     @endforeach
-
-                    <a class="home-gallery-card home-gallery-card--film" href="{{ route('gallery') }}">
-                        <x-home-image file="DIA08889.jpg" alt="Wedding Film" sizes="(max-width: 680px) 100vw, (max-width: 1100px) 66vw, 900px" />
-                        <span class="home-gallery-film-mark" aria-hidden="true">Play film ↗</span>
-                    </a>
                 </div>
                 <a class="home-archive-link" href="{{ route('gallery') }}">Explore all stories <span aria-hidden="true">⟶</span></a>
             </div>

@@ -5,12 +5,11 @@
     'loading' => 'lazy',
     'fetchpriority' => 'auto',
     'grayscale' => false,
-    'muted' => false,
 ])
 
 @php
     $name = pathinfo($file, PATHINFO_FILENAME);
-    $suffix = $grayscale ? '-gray' : ($muted ? '-muted' : '');
+    $suffix = $grayscale ? '-gray' : '';
     $variants = collect([480, 800, 1200, 1600])
         ->map(fn (int $width) => [
             'width' => $width,

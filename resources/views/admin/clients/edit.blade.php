@@ -3,11 +3,21 @@
 @section('title', 'Edit Klien | Admin Tepuk Tangan')
 
 @section('content')
-    <section style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
-        <div class="home-intro-copy" style="max-width:1000px;margin:0 auto;">
+    <section class="admin-page">
+        <div class="admin-container admin-container--narrow">
+            <a href="{{ route('admin.clients.assets', $client) }}" class="admin-back">
+                <x-admin-icon name="arrow-left" :size="16" />
+                Aset {{ $client->client_name }}
+            </a>
+
             <x-flash />
 
-            <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 32px;">Edit Klien</h1>
+            <header class="admin-header">
+                <div class="admin-header__text">
+                    <h1 class="admin-title">Edit Klien</h1>
+                    <p class="admin-subtitle">{{ $client->client_name }}</p>
+                </div>
+            </header>
 
             @include('admin.clients._form', [
                 'client' => $client,

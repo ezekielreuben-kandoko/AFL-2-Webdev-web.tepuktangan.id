@@ -2,55 +2,120 @@
 
 @section('title', 'Kelola Klien | Admin Tepuk Tangan')
 
+@php
+    $typeLabels = [
+        'gallery' => 'Gallery',
+        'photobooth' => 'Photobooth',
+        'lumenara' => 'Lumenara',
+        'livestream' => 'Livestreaming',
+    ];
+@endphp
+
 @section('content')
-    <section style="padding: clamp(48px, 7vw, 88px) clamp(64px, 9vw, 112px);">
-        <div class="home-intro-copy" style="max-width:1000px;margin:0 auto;">
+    <section class="admin-page">
+        <div class="admin-container">
             <x-flash />
 
-            <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 32px;">Kelola Klien</h1>
-
-            <div style="margin-bottom:24px;display:flex;gap:12px;max-width:500px;">
-                <form method="GET" action="{{ route('admin.clients.index') }}" style="margin:0;flex:1;">
-                    <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama klien..." style="width:100%;padding:12px;border:1px solid #d4cfc7;border-radius:6px;font-family:inherit;font-size:16px;">
-                </form>
-                <a href="{{ route('admin.clients.index') }}" style="background:#263317;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-family:'Bodoni Moda',Georgia,serif;font-size:16px;cursor:pointer;text-decoration:none;text-align:center;">Reset</a>
-            </div>
-
-            <div class="gallery-card-grid-admin">
-                @forelse ($clients as $client)
-                    <a href="{{ route('admin.clients.assets', $client) }}" class="gallery-card" style="text-decoration:none;display:block;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 4px 14px rgb(24 34 15 / 18%);background:#2b2a26;">
-                        <span class="gallery-card__cover" style="display:block;aspect-ratio:1;">
-                            @if ($client->cover_url)
-                                <img src="{{ $client->cover_url }}" alt="{{ $client->client_name }}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;">
-                            @else
-                                <div style="width:100%;height:100%;background:#4a4438;display:flex;align-items:center;justify-content:center;color:#8a8274;font-size:14px;">No Image</div>
-                            @endif
-                            <span class="gallery-card__shade" aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.3);opacity:0;transition:opacity 0.3s;"></span>
-                        </span>
-
-                        <span class="gallery-card__meta" style="padding:16px;display:block;">
-                            <span class="gallery-card__title" style="font-family:'Bodoni Moda',Georgia,serif;font-size:18px;color:#fff;display:block;margin-bottom:4px;">{{ $client->client_name }}</span>
-                            <span style="font-size:12px;color:#c5a059;display:block;">{{ ucfirst($client->client_type) }}</span>
-                            @if ($client->month_date)
-                                <span style="font-size:12px;color:#8a8274;display:block;">{{ $client->month_date }}</span>
-                            @endif
-                        </span>
-
-                        <div style="position:absolute;top:8px;right:8px;display:flex;gap:8px;opacity:0;transition:opacity 0.3s;">
-                            <a href="{{ route('admin.clients.edit', $client) }}" style="background:#c5a059;color:#fff;padding:6px 10px;border-radius:4px;text-decoration:none;font-size:12px;">Edit</a>
-                            <form method="POST" action="{{ route('admin.clients.destroy', $client) }}" style="margin:0;display:inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" onclick="return confirm('Hapus klien ini? Aset terkait juga akan terhapus.')" style="background:#dc2626;color:#fff;padding:6px 10px;border-radius:4px;border:none;cursor:pointer;font-size:12px;">Hapus</button>
-                            </form>
-                        </div>
+            <header class="admin-header">
+                <div class="admin-header__text">
+                    <h1 class="admin-title">Kelola Klien</h1>
+                    <p class="admin-subtitle">
+                        {{ $clients->total() }} klien{{ $search ? ' cocok dengan “'.$search.'”' : '' }}
+                    </p>
+                </div>
+                <div class="admin-header__actions">
+                    <a href="{{ route('admin.clients.create') }}" class="admin-button admin-button--primary">
+                        <x-admin-icon name="plus" />
+                        Tambah Klien Baru
                     </a>
-                @empty
-                    <p style="text-align:center;color:#55524b;">Belum ada klien. Tambahkan klien baru di atas.</p>
-                @endforelse
-            </div>
+                </div>
+            </header>
 
-            <x-pagination :paginator="$clients" />
+            <form method="GET" action="{{ route('admin.clients.index') }}" class="admin-search" role="search">
+                <label for="client-search" class="visually-hidden">Cari nama klien</label>
+                <div class="admin-search__field">
+                    <x-admin-icon name="search" class="admin-search__icon" />
+                    <input
+                        id="client-search"
+                        class="admin-input admin-search__input"
+                        type="search"
+                        name="search"
+                        value="{{ $search ?? '' }}"
+                        placeholder="Cari nama klien..."
+                    >
+                </div>
+                <button type="submit" class="admin-button admin-button--secondary">Cari</button>
+                @if ($search)
+                    <a href="{{ route('admin.clients.index') }}" class="admin-button admin-button--ghost">Reset</a>
+                @endif
+            </form>
+
+            @if ($clients->isEmpty())
+                <div class="admin-empty">
+                    <x-admin-icon name="image" :size="32" class="admin-empty__icon" />
+                    @if ($search)
+                        <p class="admin-empty__title">Tidak ada klien bernama “{{ $search }}”.</p>
+                        <p class="admin-empty__text">Periksa ejaan atau tampilkan semua klien.</p>
+                        <a href="{{ route('admin.clients.index') }}" class="admin-button admin-button--secondary">Tampilkan semua klien</a>
+                    @else
+                        <p class="admin-empty__title">Belum ada klien.</p>
+                        <p class="admin-empty__text">Tambahkan klien pertama beserta link Google Drive-nya.</p>
+                        <a href="{{ route('admin.clients.create') }}" class="admin-button admin-button--primary">
+                            <x-admin-icon name="plus" />
+                            Tambah Klien Baru
+                        </a>
+                    @endif
+                </div>
+            @else
+                <ul class="admin-client-grid" role="list">
+                    @foreach ($clients as $client)
+                        <li class="admin-client">
+                            <a href="{{ route('admin.clients.assets', $client) }}" class="admin-client__cover">
+                                @if ($client->cover_url)
+                                    <img src="{{ $client->cover_url }}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">
+                                @else
+                                    <span class="admin-client__placeholder">
+                                        <x-admin-icon name="image" :size="28" />
+                                        Belum ada cover
+                                    </span>
+                                @endif
+                                <span class="visually-hidden">Kelola aset {{ $client->client_name }}</span>
+                            </a>
+
+                            <div class="admin-client__body">
+                                <h2 class="admin-client__name">
+                                    <a href="{{ route('admin.clients.assets', $client) }}">{{ $client->client_name }}</a>
+                                </h2>
+                                <p class="admin-client__meta">
+                                    <span class="admin-badge">{{ $typeLabels[$client->client_type] ?? ucfirst($client->client_type) }}</span>
+                                    @if ($client->month_date)
+                                        <span>{{ $client->month_date }}</span>
+                                    @endif
+                                </p>
+                            </div>
+
+                            <div class="admin-client__actions">
+                                <a href="{{ route('admin.clients.edit', $client) }}" class="admin-button admin-button--small admin-button--ghost">
+                                    <x-admin-icon name="pencil" :size="15" />
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ route('admin.clients.destroy', $client) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="admin-button admin-button--small admin-button--danger-ghost" onclick="return confirm('Hapus klien ini? Aset terkait juga akan terhapus.')">
+                                        <x-admin-icon name="trash" :size="15" />
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+
+                @if ($clients->hasPages())
+                    <x-pagination :paginator="$clients" />
+                @endif
+            @endif
         </div>
     </section>
 @endsection

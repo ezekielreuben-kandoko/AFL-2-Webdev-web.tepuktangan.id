@@ -14,4 +14,14 @@ class HomePageTest extends TestCase
             ->assertSee('imagesizes="100vw"', false)
             ->assertDontSee('scroll-reveal', false);
     }
+
+    public function test_home_gallery_uses_compressed_photos(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('assets/Home/opt/DSC04594-480.webp', false)
+            ->assertSee('assets/Home/opt/DSC04726-ps-480.webp', false)
+            ->assertDontSee('assets/Home/opt/_DSC8838-480.webp', false)
+            ->assertDontSee('Home_gallery', false);
+    }
 }

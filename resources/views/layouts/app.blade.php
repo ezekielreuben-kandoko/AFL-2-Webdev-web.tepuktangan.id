@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-@include('layouts.partials.head')
+@include('layouts.head')
 <body class="@yield('body-class')">
     @include('components.navbar')
 

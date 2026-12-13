@@ -16,7 +16,12 @@ class HomeController extends Controller
                 ['file' => 'DIA00021.jpg', 'sizes' => '(max-width: 800px) 100vw, 60vw'],
                 ['file' => 'DIA00039.jpg', 'sizes' => '(max-width: 800px) 100vw, 60vw'],
             ],
-            'galleryPhotos' => ['DIA00313.jpg', 'DIA00368.jpg', 'DIA00384.jpg', 'DIA00396.jpg', 'DIA00462.jpg', 'DIA00465.jpg', 'DIA00478.jpg', 'DIA00486.jpg'],
+            'galleryPhotos' => [
+                'DSC04594.jpg', 'DSC04648-2.jpg', 'DSC00805.jpg', 'DSC07592.jpg', 'DSC07262.jpg',
+                'DSC04764.jpg', '_DSC8877.jpg', 'DSC09092.jpg', 'DSC04691.jpg', '_DSC0580.jpg',
+                'DSC08138.jpg', 'DSC05531.jpg', '_DSC9329.jpg', 'DSC04659.jpg', 'DSC06930.jpg',
+                'DSC07328.jpg', 'DSC07050.jpg', 'DSC09358.jpg', '_DSC7968.jpg', 'DSC04726-ps.jpg',
+            ],
             'collageFrames' => [
                 ['class' => 'one', 'file' => 'DIA08913.jpg'],
                 ['class' => 'two', 'file' => 'DIA08966.jpg'],
